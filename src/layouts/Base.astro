@@ -69,7 +69,8 @@ const allLd = [organization, ...(breadcrumbLd ? [breadcrumbLd] : []), ...jsonLd]
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {/* A noindex page (the 404) gets no canonical: it should not point search engines at itself. */}
+    {!noindex && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#0B0E13" />
 

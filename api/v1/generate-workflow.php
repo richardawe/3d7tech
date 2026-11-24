@@ -176,7 +176,9 @@ $goalLabels = [
 $goalText = $goalLabels[$revenueGoal] ?? 'generate more revenue';
 
 $prompt = <<<PROMPT
-You are a senior revenue operations consultant. Analyse the business below and design their optimal revenue workflow to achieve the goal: {$goalText}.
+You are a senior revenue operations consultant at a UK firm. Analyse the business below and design their optimal revenue workflow to achieve the goal: {$goalText}.
+
+Write all text in British English (UK spelling and usage): for example "organise", "optimise", "prioritise", "analyse", "centre", "behaviour", "programme", "enquiry". Write to the business owner as "you".
 
 BUSINESS CONTEXT:
 {$context}
@@ -188,9 +190,7 @@ Return ONLY a valid JSON object — no surrounding text, no markdown fences. Use
   "recommended_workflow_summary": "one paragraph describing the improved revenue workflow you recommend",
   "mermaid_code": "complete Mermaid flowchart using flowchart TD syntax with 6-10 nodes and alphanumeric-only node IDs",
   "revenue_levers": ["lever 1", "lever 2", "lever 3", "lever 4"],
-  "implementation_notes": "2-3 sentences on the highest-priority first steps to implement this workflow",
-  "email_subject": "cold outreach subject line referencing their specific workflow gap",
-  "email_body": "150-word personalised cold outreach email offering the workflow audit as value, written as a revenue consultant"
+  "implementation_notes": "2-3 sentences on the highest-priority first steps to implement this workflow"
 }
 
 Mermaid example:
@@ -205,7 +205,7 @@ flowchart TD
     H --> I[Retention Campaign]
     I --> B
 
-Rules: mermaid_code must use only alphanumeric node IDs; node labels must contain NO parentheses — write "SQL Handoff" not "SQL (Handoff)"; keep the diagram to 6-8 nodes maximum; revenue_levers must be an array of 3-5 strings; output nothing outside the JSON object.
+Rules: mermaid_code must use only alphanumeric node IDs; node labels must contain NO parentheses — write "SQL Handoff" not "SQL (Handoff)"; keep the diagram to 6-8 nodes maximum; revenue_levers must be an array of 3-5 strings; use British English in every text field; output nothing outside the JSON object.
 PROMPT;
 
 $apiKey = defined('OPENROUTER_API_KEY') ? OPENROUTER_API_KEY : api_env('OPENROUTER_API_KEY');
@@ -247,6 +247,65 @@ function workflow_pick_model(string $envName, string $default): string
         return $default;
     }
     return $model;
+}
+
+/**
+ * US to UK spelling for -ize/-yze words in model text: organize -> organise, optimization ->
+ * optimisation, analyze -> analyse. Leaves alone words where "ize" is not the verb suffix (size,
+ * resize, prize, seize, maize, capsize, ...), URLs, email addresses and anything joined to digits,
+ * underscores or other identifier characters.
+ */
+function workflow_british(string $text): string
+{
+    return (string) preg_replace_callback(
+        '~(?:https?://|www\.)\S+|\S+@\S+\.\S+|(?<![\w/.#@-])[A-Za-z]+(?:-[A-Za-z]+)*(?![\w/@])~',
+        static function (array $m): string {
+            $token = $m[0];
+            if (!preg_match('/^[A-Za-z-]+$/', $token)) {
+                return $token; // URL or email address
+            }
+            return implode('-', array_map('workflow_british_word', explode('-', $token)));
+        },
+        $text
+    );
+}
+
+function workflow_british_word(string $word): string
+{
+    $suffixes = 'e|es|ed|ing|er|ers|ation|ations|ational|able|ability';
+    if (!preg_match('/^([a-z]+)([iy])z(' . $suffixes . ')$/i', $word, $m) || strlen($m[1]) < 2) {
+        return $word;
+    }
+    $stem = strtolower($m[1]);
+    // prize, seize, maize, baize: "ize" is part of the root, not the suffix.
+    if (strtolower($m[2]) === 'i' && in_array($stem, ['pr', 'se', 'ma', 'ba'], true)) {
+        return $word;
+    }
+    // A stem ending in "s" is the word "size" (size, resize, downsize, oversize, capsize ...),
+    // except the -sise verbs below.
+    if (strtolower($m[2]) === 'i' && substr($stem, -1) === 's'
+        && !preg_match('/(emphas|synthes|hypothes|parenthes|fantas|metastas)$/', $stem)) {
+        return $word;
+    }
+    $zPos = strlen($m[1]) + 1;
+    $s = ctype_upper($word[$zPos]) ? 'S' : 's';
+    return substr($word, 0, $zPos) . $s . substr($word, $zPos + 1);
+}
+
+/** Apply workflow_british() to every text field except the Mermaid source and the business name. */
+function workflow_british_plan(array $plan): array
+{
+    foreach ($plan as $key => $value) {
+        if ($key === 'mermaid_code' || $key === 'business_name') {
+            continue;
+        }
+        if (is_string($value)) {
+            $plan[$key] = workflow_british($value);
+        } elseif (is_array($value)) {
+            $plan[$key] = array_map(static function ($v) { return is_string($v) ? workflow_british($v) : $v; }, $value);
+        }
+    }
+    return $plan;
 }
 
 /** Turn model output into the workflow array, or null if it isn't usable JSON. */
@@ -388,6 +447,13 @@ if (!$workflow) {
         : 'We could not generate your plan just now. Please try again in a minute, or book a call and we will plan it with you.']);
     exit;
 }
+
+// Tidy the plan: no cold-outreach email (dropped from the prompt; removed here in case a model
+// still adds it), UK spelling, and which route the plan came from so the page and PDF can say
+// "from public information" (website) or "from the details you gave" (description).
+unset($workflow['email_subject'], $workflow['email_body']);
+$workflow = workflow_british_plan($workflow);
+$workflow['source'] = ($websiteContent === '' && $description !== '') ? 'description' : 'website';
 
 // Persist submission (latest 500)
 $storageFile = $dataDir . 'workflow-submissions.json';

@@ -6,6 +6,11 @@ ErrorDocument 404 /404.html
 RewriteEngine On
 RewriteBase /
 
+# Never serve API config files over HTTP (api/config.php, api/config.example.php, ...).
+# The PHP API reads config.php from disk, so this does not affect it. Also catches the
+# extension-less /api/config URL, which the .php rule below would otherwise map to config.php.
+RewriteRule ^api/config[^/]*$ - [F,L,NC]
+
 # https + apex
 RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
@@ -31,7 +36,14 @@ RewriteCond %{REQUEST_FILENAME}.php -f
 RewriteRule ^(.+)$ $1.php [L]
 </IfModule>
 
-# caching
+# Backstop for the rule above in case a subdirectory .htaccess turns its own rewrite engine on.
+<IfModule mod_authz_core.c>
+  <FilesMatch "^config[^/]*\.php$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+
+# caching and security headers
 <IfModule mod_headers.c>
   <FilesMatch "\.(js|css|woff2|png|jpg|webp|svg|ico)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
@@ -39,6 +51,14 @@ RewriteRule ^(.+)$ $1.php [L]
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Frame-Options "SAMEORIGIN"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Report-only for now: browsers log violations in the console but block nothing.
+  # 'unsafe-inline' scripts: Astro island bootstrap and the consent/analytics loader are inline.
+  # 'unsafe-inline' styles: Astro scoped styles, React style props and Mermaid SVG output.
+  # Third parties load only after cookie consent: Clarity, GA4, LinkedIn Insight and the X pixel.
+  Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.clarity.ms https://scripts.clarity.ms https://www.googletagmanager.com https://snap.licdn.com https://static.ads-twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.clarity.ms https://c.bing.com https://www.googletagmanager.com https://*.google-analytics.com https://px.ads.linkedin.com https://t.co https://analytics.twitter.com; font-src 'self' data:; connect-src 'self' https://*.clarity.ms https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://px.ads.linkedin.com https://analytics.twitter.com; worker-src 'self' blob:; frame-src 'self' https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 </IfModule>

@@ -78,7 +78,10 @@ for (const f of files) {
   }
 
   const canonical = (src.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
-  if (!canonical) problems.push(`${r}: missing canonical`);
+  const noindex = /<meta name="robots" content="[^"]*noindex/.test(src);
+  if (noindex) {
+    if (canonical) problems.push(`${r}: noindex page should not have a canonical`);
+  } else if (!canonical) problems.push(`${r}: missing canonical`);
   else if (!/^https:\/\/3d7tech\.com\/([a-z0-9-]+\/)*$/.test(canonical))
     problems.push(`${r}: canonical "${canonical}" is not an https://3d7tech.com/... URL ending in a slash`);
 
