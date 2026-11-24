@@ -6,10 +6,12 @@ ini_set('log_errors', '1');
 require_once __DIR__ . '/../lib/bootstrap.php';
 header('X-Content-Type-Options: nosniff');
 
-// Time budget: the whole request (website fetch + up to two model calls) must finish in about
-// 25 seconds, so the visitor sees a friendly error rather than a gateway timeout.
-const WORKFLOW_BUDGET_SECONDS = 25;
+// Time budget: the website fetch (up to 6 seconds) plus the model chain (up to about 20 seconds,
+// about 8 seconds per model) must finish in about 26 seconds, so the visitor sees a friendly
+// message rather than a gateway timeout.
 const WORKFLOW_FETCH_BUDGET_SECONDS = 6;
+const WORKFLOW_CHAIN_BUDGET_SECONDS = 20;
+const WORKFLOW_BUDGET_SECONDS = WORKFLOW_FETCH_BUDGET_SECONDS + WORKFLOW_CHAIN_BUDGET_SECONDS;
 $workflowDeadline = microtime(true) + WORKFLOW_BUDGET_SECONDS;
 @set_time_limit(WORKFLOW_BUDGET_SECONDS + 10);
 
@@ -217,23 +219,29 @@ if (!$apiKey) {
 }
 
 // Models are server settings (SetEnv in public_html/api/.htaccess):
-//   OPENROUTER_MODEL           primary model
-//   OPENROUTER_FALLBACK_MODEL  tried once if the primary runs out of tokens, returns nothing,
-//                              is rate-limited, errors upstream or times out
-// openai/gpt-oss-120b:free was withdrawn by OpenRouter in Nov 2026.
+//   OPENROUTER_MODEL             primary model
+//   OPENROUTER_FALLBACK_MODEL    tried next if the primary runs out of tokens, returns nothing,
+//                                is rate-limited, errors upstream or times out
+//   OPENROUTER_FALLBACK_MODEL_2  second fallback, tried the same way if the first fallback fails
+// openai/gpt-oss-120b:free was withdrawn by OpenRouter in Nov 2026. The second fallback is from a
+// different provider, so one provider's rate limit does not stop every model in the chain.
 const OPENROUTER_DEFAULT_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
 const OPENROUTER_DEFAULT_FALLBACK_MODEL = 'google/gemma-4-26b-a4b-it:free';
+const OPENROUTER_DEFAULT_FALLBACK_MODEL_2 = 'inclusionai/ling-3.2-flash:free';
 // Enough for the full JSON plan (roughly 1,000-2,000 tokens) with room to spare if a model
 // reasons despite effort "none". Both default models allow at least 32,768 output tokens.
 const OPENROUTER_MAX_TOKENS = 8192;
-// Leave this long for the fallback call when deciding how long the primary may run.
-const OPENROUTER_FALLBACK_RESERVE_SECONDS = 9;
-// At most this many model calls per request (primary, next model, one more retry), all inside
-// the 25-second budget. A retry of the same model waits about 2 seconds first.
+// Each model call may run for at most about 8 seconds, so a slow model hands over to the next one
+// in good time.
+const OPENROUTER_ATTEMPT_SECONDS = 8;
+// At most this many model calls per request (primary and two fallbacks, or one retry when only one
+// distinct model is configured), all inside the 20-second chain budget. A retry of the same model
+// waits about 2 seconds first.
 const OPENROUTER_MAX_ATTEMPTS = 3;
 const OPENROUTER_RETRY_DELAY_SECONDS = 2;
-// Do not start a model call with less time than this left.
-const OPENROUTER_MIN_ATTEMPT_SECONDS = 4;
+// Do not start a model call with less time than this left. Low enough that the second fallback
+// still gets a try (about 4 seconds) after two 8-second timeouts.
+const OPENROUTER_MIN_ATTEMPT_SECONDS = 3;
 
 /**
  * Spend guard: only ":free" models unless Richard has approved spend (SetEnv OPENROUTER_ALLOW_PAID 1).
@@ -425,30 +433,28 @@ function workflow_call_model(string $model, string $prompt, string $apiKey, floa
     return ['workflow' => $workflow, 'retry' => false, 'status' => 'ok finish_reason=' . ($finish ?: 'none'), 'message' => ''];
 }
 
-$primaryModel  = workflow_pick_model('OPENROUTER_MODEL', OPENROUTER_DEFAULT_MODEL);
-$fallbackModel = workflow_pick_model('OPENROUTER_FALLBACK_MODEL', OPENROUTER_DEFAULT_FALLBACK_MODEL);
+$primaryModel   = workflow_pick_model('OPENROUTER_MODEL', OPENROUTER_DEFAULT_MODEL);
+$fallbackModel  = workflow_pick_model('OPENROUTER_FALLBACK_MODEL', OPENROUTER_DEFAULT_FALLBACK_MODEL);
+$fallbackModel2 = workflow_pick_model('OPENROUTER_FALLBACK_MODEL_2', OPENROUTER_DEFAULT_FALLBACK_MODEL_2);
+
+// The model chain gets about 20 seconds from here, and never runs past the whole-request deadline.
+$workflowDeadline = min($workflowDeadline, microtime(true) + WORKFLOW_CHAIN_BUDGET_SECONDS);
 
 $attempts = [];
 $workflow = null;
 
-// Try the primary model. On a failure another call may fix (429, upstream 5xx, timeout, empty or
-// unparseable output, finish_reason "length", or a model-specific 4xx such as a withdrawn model),
-// move to the next free model straight away; with no other model left, retry once after about
-// 2 seconds. Auth and credit errors (401, 402, 403) are not retried. Every call stays inside the
-// 25-second budget, so a single upstream failure no longer goes straight to an error.
-$models = array_values(array_unique([$primaryModel, $fallbackModel]));
+// Try the primary model, then the first fallback, then the second, each for about 8 seconds. On a
+// failure another call may fix (429, upstream 5xx, timeout, empty or unparseable output,
+// finish_reason "length", or a model-specific 4xx such as a withdrawn model), move to the next
+// free model straight away; if every configured model is the same one, retry it once after about
+// 2 seconds. Auth and credit errors (401, 402, 403) are not retried. The whole chain stays inside
+// about 20 seconds, then the visitor gets the friendly busy message.
+$models = array_values(array_unique([$primaryModel, $fallbackModel, $fallbackModel2]));
 $modelIndex = 0;
 $retriedSame = false;
 for ($try = 0; $try < OPENROUTER_MAX_ATTEMPTS; $try++) {
-    if ($try === 0) {
-        // Primary: leave enough time for one more attempt.
-        $timeout = workflow_seconds_left() - OPENROUTER_FALLBACK_RESERVE_SECONDS;
-        if ($timeout < 6) {
-            $timeout = workflow_seconds_left() - 1;
-        }
-    } else {
-        $timeout = workflow_seconds_left() - 1;
-    }
+    // About 8 seconds per call, less if the chain is nearly out of time.
+    $timeout = min(OPENROUTER_ATTEMPT_SECONDS, workflow_seconds_left() - 0.5);
     $model = $models[$modelIndex];
     $result = workflow_call_model($model, $prompt, $apiKey, $timeout);
     $attempts[] = [$model, $result];
@@ -466,9 +472,9 @@ for ($try = 0; $try < OPENROUTER_MAX_ATTEMPTS; $try++) {
     if ($modelIndex + 1 < count($models)) {
         // Next free model, straight away.
         $modelIndex++;
-    } elseif ($result['retry'] && !$retriedSame
+    } elseif (count($models) === 1 && $result['retry'] && !$retriedSame
         && workflow_seconds_left() >= OPENROUTER_RETRY_DELAY_SECONDS + OPENROUTER_MIN_ATTEMPT_SECONDS) {
-        // No other model left: wait about 2 seconds and retry the primary once.
+        // Only one distinct model configured: wait about 2 seconds and retry it once.
         $retriedSame = true;
         $modelIndex = 0;
         usleep(OPENROUTER_RETRY_DELAY_SECONDS * 1000000);
@@ -491,7 +497,9 @@ if (!$workflow) {
         error_log('[3d7 workflow] model=' . $m . ' status=' . $r['status'] . ($r['message'] !== '' ? ' detail=' . $r['message'] : ''));
     }
     $last = end($attempts)[1];
-    $busy = in_array($last['status'], ['timeout', 'rate_limited'], true);
+    // Busy: the last model was slow, rate-limited or failed in a way another try may fix, and the
+    // chain ran out of models or time.
+    $busy = $last['retry'] || in_array($last['status'], ['timeout', 'rate_limited'], true);
     // 503 for busy (rate-limited or slow), so it isn't mistaken for the gateway's own 504.
     http_response_code($busy ? 503 : 502);
     if ($busy) {

@@ -5,7 +5,7 @@ import Products from '../components/Products.astro';
 import ClientProjects from '../components/ClientProjects.astro';
 import Testimonials from '../components/Testimonials.astro';
 import EndCta from '../components/EndCta.astro';
-import { PRODUCTS } from '../data/company';
+import { PRODUCTS, productCountWord, productCountTitle } from '../data/company';
 
 const crumbs = [{ name: 'Work', path: '/work/' }];
 const listLd = {
@@ -17,8 +17,8 @@ const listLd = {
 ---
 
 <Base
-  title="Our work: eight AI products and client projects | 3D7"
-  description="The eight AI products 3D7 builds and runs, including Housedata, Requstory, Matchday Africa and Waterline, plus client projects for AiyoHealth and EnergyTRM."
+  title={`Our work: ${productCountWord()} AI products and client projects | 3D7`}
+  description={`The ${productCountWord()} AI products 3D7 builds and runs, including Housedata, Requstory, Matchday Africa and Waterline, plus client projects for AiyoHealth and EnergyTRM.`}
   path="/work/"
   breadcrumbs={crumbs}
   jsonLd={[listLd]}
@@ -26,7 +26,7 @@ const listLd = {
   <PageHero label="Work" crumbs={crumbs}>
     <h1>Proof we <em>build and ship</em></h1>
     <p class="lede">
-      We run eight AI products of our own and deliver projects for clients. The methods we use with your team are the ones
+      We run {productCountWord()} AI products of our own and deliver projects for clients. The methods we use with your team are the ones
       we use on our own products.
     </p>
   </PageHero>
@@ -35,7 +35,7 @@ const listLd = {
     <div class="wrap">
       <div class="section-head">
         <p class="label">Our products</p>
-        <h2 id="products-h">Eight products in production</h2>
+        <h2 id="products-h">{productCountTitle()} products in production</h2>
       </div>
       <Products />
     </div>

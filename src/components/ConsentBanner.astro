@@ -4,8 +4,10 @@
 <div id="cookie" class="cookie" role="region" aria-label="Cookie consent" hidden>
   <div class="wrap cookie-inner">
     <p>
-      We'd like to use analytics cookies to see how visitors use this site. They load only if you accept. <a
-        href="/privacy/#cookies">Privacy policy</a>
+      <span class="cookie-long">We'd like to use analytics cookies to see how visitors use this site. They load only if you
+        accept.</span>
+      <span class="cookie-short">Can we use analytics cookies?</span>
+      <a href="/privacy/#cookies">Privacy policy</a>
     </p>
     <div class="cookie-actions">
       <button id="c-decline" type="button" class="btn btn--ghost btn--sm">Decline</button>
@@ -31,6 +33,9 @@
     box-shadow: 0 -8px 24px var(--shadow);
   }
   .cookie[hidden] {
+    display: none;
+  }
+  .cookie-short {
     display: none;
   }
   .cookie-inner {
@@ -82,6 +87,47 @@
     }
     .cookie-actions .btn {
       min-height: 34px;
+    }
+  }
+  /* Phones (up to 480px): the cookie bar folds into the top of the sticky call bar as one compact
+     row (short message, Decline, Accept), with no gap, border or shadow between them, so the two
+     read as one bar. The call bar trims its top padding to match (see :global rule below). This
+     keeps the home hero's buttons visible at 390x844 on first load. */
+  @media (max-width: 480px) {
+    .cookie {
+      bottom: calc(64px + env(safe-area-inset-bottom));
+      padding: 6px 0 0;
+      background: var(--mbar-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: none;
+    }
+    .cookie-inner {
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    .cookie p {
+      flex: 1 1 auto;
+      font-size: 0.78rem;
+      line-height: 1.3;
+    }
+    .cookie-long {
+      display: none;
+    }
+    .cookie-short {
+      display: inline;
+    }
+    .cookie-actions {
+      gap: 6px;
+    }
+    .cookie-actions .btn {
+      min-height: 32px;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.8rem;
+    }
+    :global(body:has(#cookie:not([hidden])) .mbar) {
+      padding-top: 6px;
+      border-top: 0;
     }
   }
 </style>

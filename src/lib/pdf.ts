@@ -1,14 +1,19 @@
 /**
  * Shared jsPDF helpers. jsPDF is imported on demand so it never loads until someone downloads a plan.
+ *
+ * Pages are light (white) so the PDF prints well and reads on any screen: body text in ink, headings
+ * and the "3D7 TECHNOLOGIES" label in olive. Lime is only a decorative band at the top of page 1; it
+ * is too light to use for text on a white page.
  */
 import type { jsPDF as JsPDF } from 'jspdf';
 
 export const CALENDLY = 'https://calendly.com/consult3d7tech/project-consultancy';
 
-const INK: [number, number, number] = [11, 14, 19];
-const PAPER: [number, number, number] = [243, 239, 230];
-const LIME: [number, number, number] = [200, 240, 74];
-const MUTE: [number, number, number] = [139, 147, 161];
+const INK: [number, number, number] = [11, 14, 19]; // #0B0E13
+const OLIVE: [number, number, number] = [74, 92, 12]; // #4A5C0C
+const PAGE: [number, number, number] = [255, 255, 255];
+const LIME: [number, number, number] = [200, 240, 74]; // #C8F04A, decorative band only
+const MUTE: [number, number, number] = [84, 91, 104]; // grey that stays readable on white
 
 export interface PdfWriter {
   doc: JsPDF;
@@ -16,7 +21,7 @@ export interface PdfWriter {
   sub: (text: string) => void;
   para: (text: string, size?: number) => void;
   bullet: (text: string) => void;
-  numbered: (n: number, text: string) => void;
+  numbered: (n: number, text: string, after?: string[]) => void;
   gap: (mm: number) => void;
   link: (label: string, url: string) => void;
   save: (filename: string) => void;
@@ -32,7 +37,7 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
   let y = 0;
 
   const paint = () => {
-    doc.setFillColor(...INK);
+    doc.setFillColor(...PAGE);
     doc.rect(0, 0, pageW, pageH, 'F');
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
@@ -59,10 +64,10 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
   doc.rect(0, 0, pageW, 3, 'F');
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
-  doc.setTextColor(...LIME);
+  doc.setTextColor(...OLIVE);
   doc.text('3D7 TECHNOLOGIES', margin, 16);
   doc.setFontSize(22);
-  doc.setTextColor(...PAPER);
+  doc.setTextColor(...INK);
   const titleLines = doc.splitTextToSize(title, contentW);
   doc.text(titleLines, margin, 30);
   y = 30 + titleLines.length * 9;
@@ -80,8 +85,8 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
     }
   };
 
-  /** A list item: marker in lime, text indented. */
-  const listItem = (marker: string, text: string) => {
+  /** A list item: marker in olive, text indented. Each `after` line is printed on its own line under it. */
+  const listItem = (marker: string, text: string, after: string[] = []) => {
     const lineH = 5.3;
     const indent = 7;
     doc.setFont('helvetica', 'normal');
@@ -90,13 +95,18 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
     // is never left on its own line or on the previous page.
     const lines: string[] = doc.splitTextToSize(text || '', contentW - indent);
     ensure(lineH);
-    doc.setTextColor(...LIME);
+    doc.setTextColor(...OLIVE);
     doc.text(marker, margin, y);
-    doc.setTextColor(...PAPER);
+    doc.setTextColor(...INK);
     doc.text(lines[0] ?? '', margin + indent, y);
     y += lineH;
     // Further lines wrap indented under the text, not under the marker.
     writeLines(lines.slice(1), lineH, margin + indent);
+    if (after.length) {
+      doc.setFontSize(9.5);
+      doc.setTextColor(...MUTE);
+      for (const line of after) writeLines(doc.splitTextToSize(line, contentW - indent), 4.8, margin + indent);
+    }
     y += 1;
   };
 
@@ -107,7 +117,7 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
       y += 3;
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(13);
-      doc.setTextColor(...LIME);
+      doc.setTextColor(...OLIVE);
       writeLines(doc.splitTextToSize(text, contentW), 6.5);
       y += 1;
     },
@@ -115,21 +125,21 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
       ensure(10);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
-      doc.setTextColor(...PAPER);
+      doc.setTextColor(...INK);
       writeLines(doc.splitTextToSize(text, contentW), 5.5);
     },
     para(text, size = 10.5) {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(size);
-      doc.setTextColor(...PAPER);
+      doc.setTextColor(...INK);
       writeLines(doc.splitTextToSize(text || '', contentW), size * 0.5);
       y += 2;
     },
     bullet(text) {
       listItem('-', text);
     },
-    numbered(n, text) {
-      listItem(`${n}.`, text);
+    numbered(n, text, after) {
+      listItem(`${n}.`, text, after);
     },
     gap(mm) {
       y += mm;
@@ -138,7 +148,7 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
       ensure(10);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
-      doc.setTextColor(...LIME);
+      doc.setTextColor(...OLIVE);
       doc.textWithLink(label, margin, y, { url });
       y += 6;
       doc.setFont('helvetica', 'normal');
