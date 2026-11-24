@@ -7,6 +7,23 @@ import { PRODUCTS } from '../data/company';
     PRODUCTS.map((p) => (
       <li class:list={['card', 'product', { 'product--img': !!p.image }]}>
         <div class="product-body">
+          <div
+            class:list={['product-logo', { 'product-logo--wide': p.logoWide, 'product-logo--chip': p.logoChip }]}
+            aria-hidden={p.logo ? undefined : 'true'}
+          >
+            {p.logo ? (
+              <img
+                src={p.logo}
+                alt={p.logoAlt || `${p.name} logo`}
+                loading="lazy"
+                decoding="async"
+                width={p.logoWide ? 160 : 56}
+                height={p.logoWide ? 48 : 56}
+              />
+            ) : (
+              <span class="product-logo-text">{p.name.charAt(0)}</span>
+            )}
+          </div>
           <h3>{p.name}</h3>
           <p>{p.line}</p>
           <a class="text-link" href={p.url} target="_blank" rel="noopener" data-product={p.name}>
@@ -48,6 +65,60 @@ import { PRODUCTS } from '../data/company';
     justify-content: space-between;
     gap: 18px;
     overflow: hidden;
+  }
+  /* Logo slot: fixed size so the grid does not shift while images load. */
+  .product-logo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+    margin-bottom: 14px;
+  }
+  .product-logo img {
+    display: block;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+  }
+  .product-logo--wide {
+    width: 176px;
+    min-width: 176px;
+  }
+  .product-logo--wide img {
+    width: 160px;
+    height: 48px;
+  }
+  /* Artwork with dark text or thin marks sits on a light chip in both themes. Not recoloured. */
+  .product-logo--chip {
+    justify-content: center;
+    background: var(--logo-well);
+    border-radius: 12px;
+  }
+  .product-logo--chip img {
+    width: 44px;
+    height: 44px;
+  }
+  .product-logo--chip.product-logo--wide img {
+    width: 160px;
+    height: 48px;
+  }
+  /* No official logo (Waterline): the first letter in site type, readable in both themes. */
+  .product-logo-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    line-height: 1;
   }
   .product h3 {
     margin-bottom: 0.35em;

@@ -181,8 +181,12 @@ export interface Product {
   name: string;
   url: string;
   line: string;
-  image?: string;
+  image?: string; // phone screenshot
   imageAlt?: string;
+  logo?: string; // official product logo, from public/images/products/
+  logoAlt?: string;
+  logoWide?: boolean; // wide wordmark: 48px tall slot instead of square
+  logoChip?: boolean; // artwork has dark text: sit it on a light chip in both themes
 }
 
 export const PRODUCTS: Product[] = [
@@ -190,6 +194,8 @@ export const PRODUCTS: Product[] = [
     name: 'Housedata',
     url: 'https://housedata.uk',
     line: 'Free UK property data (EPC, flood, planning, price history) and the PRISM API for conveyancers.',
+    logo: '/images/products/housedata.png',
+    logoAlt: 'Housedata logo',
   },
   {
     name: 'Requstory',
@@ -197,11 +203,17 @@ export const PRODUCTS: Product[] = [
     line: 'The index AI agents use to buy from B2B suppliers.',
     image: '/images/requstorymobile.png',
     imageAlt: 'Requstory on a phone screen',
+    logo: '/images/products/requstory.svg',
+    logoAlt: 'Requstory logo',
   },
   {
     name: 'Matchday Africa',
     url: 'https://matchday.africa',
     line: 'Live scores, short match reels, free predictions and radio for African football fans.',
+    logo: '/images/products/matchday-africa.svg',
+    logoAlt: 'Matchday Africa logo',
+    logoWide: true,
+    logoChip: true,
   },
   {
     name: 'ngr.ltd',
@@ -209,6 +221,8 @@ export const PRODUCTS: Product[] = [
     line: 'A free website and CV at your own ngr.ltd address, with Nigerian jobs to apply to.',
     image: '/images/ngrltd-mobile.png',
     imageAlt: 'ngr.ltd on a phone screen',
+    logo: '/images/products/ngrltd.svg',
+    logoAlt: 'ngr.ltd logo',
   },
   {
     name: 'Waterline',
@@ -219,16 +233,30 @@ export const PRODUCTS: Product[] = [
     name: 'Going Concern Lab',
     url: 'https://goingconcernlab.com',
     line: 'See any business as a machine of cash, capital and momentum, then run it.',
+    logo: '/images/products/going-concern-lab.svg',
+    logoAlt: 'Going Concern Lab logo',
+    logoChip: true,
   },
   {
     name: 'ShelfWork',
     url: 'https://shelfwork.io',
     line: 'One AI employee for the AppSumo tools you already own.',
+    logo: '/images/products/shelfwork.svg',
+    logoAlt: 'ShelfWork logo',
   },
   {
     name: 'Vocabursters',
     url: 'https://richardawe.github.io/vocabursters',
     line: 'Weekly spelling games for Year 1 to Year 6.',
+    logo: '/images/products/vocabursters.svg',
+    logoAlt: 'Vocabursters logo',
+  },
+  {
+    name: 'Phone Proud',
+    url: 'https://phoneproud.com',
+    line: 'Calm video courses that show every tap, so you can learn to use your phone at your own pace.',
+    logo: '/images/products/phone-proud.svg',
+    logoAlt: 'Phone Proud logo',
   },
 ];
 
