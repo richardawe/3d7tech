@@ -196,11 +196,23 @@ if (!$apiKey) {
     exit;
 }
 
+// Model is one server setting: SetEnv OPENROUTER_MODEL in public_html/api/.htaccess.
+// The default is a free model. openai/gpt-oss-120b:free was withdrawn by OpenRouter in Nov 2026.
+const OPENROUTER_DEFAULT_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
+$model = api_env('OPENROUTER_MODEL') ?: OPENROUTER_DEFAULT_MODEL;
+// Spend guard: paid models need Richard's approval, recorded as SetEnv OPENROUTER_ALLOW_PAID 1.
+if (substr($model, -5) !== ':free' && api_env('OPENROUTER_ALLOW_PAID') !== '1') {
+    error_log('[3d7 workflow] OPENROUTER_MODEL "' . $model . '" is not a :free model and OPENROUTER_ALLOW_PAID is not 1; using the default');
+    $model = OPENROUTER_DEFAULT_MODEL;
+}
+
 $openRouterPayload = json_encode([
-    'model'      => 'openai/gpt-oss-120b:free',
-    'messages'   => [['role' => 'user', 'content' => $prompt]],
-    'max_tokens' => 4096,
-    // temperature and response_format omitted — gpt-oss is a reasoning model and rejects them
+    'model'           => $model,
+    'messages'        => [['role' => 'user', 'content' => $prompt]],
+    'max_tokens'      => 4096,
+    // Ask for a JSON object. Models that don't support it ignore the parameter, and the
+    // parsing below still strips fences and extracts the outermost object.
+    'response_format' => ['type' => 'json_object'],
 ]);
 
 $ch = curl_init();
@@ -231,6 +243,10 @@ $apiData = json_decode($apiResponse, true);
 if (!$apiData || !isset($apiData['choices'][0]['message']['content'])) {
     http_response_code(502);
     $apiError = $apiData['error']['message'] ?? $apiData['error'] ?? 'Unknown error';
+    if (!is_string($apiError)) {
+        $apiError = 'Unknown error';
+    }
+    error_log('[3d7 workflow] OpenRouter error for model ' . $model . ': ' . substr((string) $apiResponse, 0, 500));
     echo json_encode(['error' => 'AI service error: ' . $apiError]);
     exit;
 }

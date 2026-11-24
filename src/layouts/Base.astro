@@ -26,7 +26,8 @@ const { title, description, path, breadcrumbs = [], jsonLd = [], noindex = false
 
 const canonical = new URL(path, SITE_URL).href;
 const ogImage = `${SITE_URL}/og/default.png`;
-const chatEnabled = (import.meta.env.PUBLIC_CHAT_ENABLED ?? 'true') !== 'false';
+// Off unless PUBLIC_CHAT_ENABLED is exactly "true". The chat endpoint needs Ollama running on the server.
+const chatEnabled = import.meta.env.PUBLIC_CHAT_ENABLED === 'true';
 
 const organization = {
   '@context': 'https://schema.org',
