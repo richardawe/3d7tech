@@ -13,7 +13,7 @@ const crumbs = [{ name: 'Privacy policy', path: '/privacy/' }];
   path="/privacy/"
   breadcrumbs={crumbs}
 >
-  <PageHero label="Legal" crumbs={crumbs}>
+  <PageHero label="Privacy" crumbs={crumbs}>
     <h1>Privacy policy</h1>
     <p class="lede">Last updated: 24 November 2026</p>
   </PageHero>
@@ -22,8 +22,8 @@ const crumbs = [{ name: 'Privacy policy', path: '/privacy/' }];
     <div class="wrap prose">
       <h2>Who we are</h2>
       <p>
-        The data controller for this website is {COMPANY.legalName}, based in Manchester, United Kingdom. For any question
-        about this policy or your data, email <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
+        {COMPANY.legalName}, based in Manchester, United Kingdom, is responsible for the data collected on this site. For
+        questions about this policy or your data, email <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
       </p>
 
       <h2>What we collect</h2>
@@ -66,11 +66,11 @@ const crumbs = [{ name: 'Privacy policy', path: '/privacy/' }];
         to us unless you submit the download form.
       </p>
 
-      <h2>Why we use your data and our lawful basis</h2>
+      <h2>Why we use your data</h2>
       <ul>
         <li>
-          <strong>To reply to your enquiry</strong> and send you the plan you asked for: legitimate interests in responding
-          to people who contact us.
+          <strong>To reply to your enquiry</strong> and send the plan you asked for. Under UK GDPR this is a legitimate
+          interest: responding to people who contact us.
         </li>
         <li>
           <strong>To send you occasional updates from 3D7</strong>: your consent, given with the checkbox on the form. You can
@@ -78,12 +78,12 @@ const crumbs = [{ name: 'Privacy policy', path: '/privacy/' }];
         </li>
         <li><strong>Analytics cookies</strong>: your consent, given on the cookie banner.</li>
         <li>
-          <strong>To protect the site from spam and abuse</strong>: legitimate interests in keeping our forms and tools
-          working.
+          <strong>To protect the site from spam and abuse.</strong> Under UK GDPR this is a legitimate interest: keeping the
+          forms and tools working.
         </li>
       </ul>
 
-      <h2>Who processes your data for us</h2>
+      <h2>Who we share it with</h2>
       <p>We share data only with providers that help us run this site and reply to you:</p>
       <ul>
         <li>our website hosting provider, which stores form submissions on our server;</li>
@@ -96,8 +96,8 @@ const crumbs = [{ name: 'Privacy policy', path: '/privacy/' }];
         </li>
       </ul>
       <p>
-        Some of these providers may process data outside the UK. Where they do, we rely on the safeguards UK GDPR allows,
-        such as the UK International Data Transfer Agreement or adequacy regulations.
+        Some of these companies may hold data outside the UK. When they do, we use the protections UK GDPR allows, such as
+        the UK International Data Transfer Agreement or an adequacy decision.
       </p>
 
       <h2>How long we keep it</h2>
@@ -113,7 +113,7 @@ const crumbs = [{ name: 'Privacy policy', path: '/privacy/' }];
         <li>ask us to correct or delete it;</li>
         <li>object to or restrict how we use it;</li>
         <li>ask us to transfer it to you or another organisation;</li>
-        <li>withdraw your consent at any time, without affecting what we did before you withdrew it.</li>
+        <li>withdraw your consent at any time. That does not undo anything we already did with it.</li>
       </ul>
       <p>
         To use any of these rights, email <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. If you are unhappy with how

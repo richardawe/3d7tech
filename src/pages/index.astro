@@ -6,7 +6,7 @@ import ClientProjects from '../components/ClientProjects.astro';
 import Testimonials from '../components/Testimonials.astro';
 import Faq from '../components/Faq.astro';
 import EndCta from '../components/EndCta.astro';
-import { COMPANY, SERVICE_STEPS, FAQS, PRODUCTS, productCountWord, productCountTitle } from '../data/company';
+import { COMPANY, SERVICE_STEPS, FAQS, PRODUCTS, productCountTitle } from '../data/company';
 import { faqLd } from '../lib/schema';
 
 const stalls = [
@@ -49,10 +49,7 @@ const websiteLd = {
     <div class="wrap hero-inner">
       <p class="label">AI transformation and change management</p>
       <h1>AI transformation your team <em>actually uses</em>.</h1>
-      <p class="lede">
-        We help you plan AI adoption, redesign the work around it and bring your staff with you, then we build the agents
-        and integrations that make it stick. We run {productCountWord()} AI products of our own, so our advice comes from shipping.
-      </p>
+      <p class="lede">{COMPANY.summary}</p>
       <div class="btn-row hero-ctas">
         <a class="btn btn--primary" href="/readiness-check/">Take the free readiness check</a>
         <a class="btn btn--ghost" href="/ai-plan/">Get a free AI plan for your business</a>
@@ -152,7 +149,7 @@ const websiteLd = {
   <section class="section" aria-labelledby="proof-h">
     <div class="wrap">
       <div class="section-head">
-        <p class="label">Proof we build and ship</p>
+        <p class="label">Our products</p>
         <h2 id="proof-h">{productCountTitle()} products of <em>our own</em>, in production</h2>
         <p class="lede">
           We design, build and run these ourselves. They are where we test the agents, integrations and adoption methods we

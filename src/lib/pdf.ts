@@ -2,7 +2,7 @@
  * Shared jsPDF helpers. jsPDF is imported on demand so it never loads until someone downloads a plan.
  *
  * Pages are light (white) so the PDF prints well and reads on any screen: body text in ink, headings
- * and the "3D7 TECHNOLOGIES" label in olive. Lime is only a decorative band at the top of page 1; it
+ * and the "3D7 Technologies" label in olive. Lime is only a decorative band at the top of page 1; it
  * is too light to use for text on a white page.
  */
 import type { jsPDF as JsPDF } from 'jspdf';
@@ -65,7 +65,7 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
   doc.setTextColor(...OLIVE);
-  doc.text('3D7 TECHNOLOGIES', margin, 16);
+  doc.text('3D7 Technologies', margin, 16);
   doc.setFontSize(22);
   doc.setTextColor(...INK);
   const titleLines = doc.splitTextToSize(title, contentW);

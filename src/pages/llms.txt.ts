@@ -8,7 +8,7 @@ export function GET() {
 
 ${COMPANY.legalName} helps leaders (managing directors, COOs, operations and transformation leads) take a business or a team through AI adoption. ${COMPANY.reach}.
 
-${OPENAI_PARTNER.sentence} ${OPENAI_PARTNER.disclaimer}
+${OPENAI_PARTNER.sentence}
 
 ## Services
 

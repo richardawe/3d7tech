@@ -29,7 +29,7 @@ The 3D7 Technologies website: an **Astro 5 static site** (`output: 'static'`, `b
 
 - `src/data/company.ts`: company facts, services, products, client projects, FAQ. It also builds the chatbot system prompt and `/llms.txt` + `/llms-full.txt` (`src/pages/llms*.txt.ts`). Change facts here only.
 - `src/data/readiness.ts`: readiness questions, scoring bands and the 15 dimension x band actions.
-- `src/config/partners.ts`: OpenAI Partner Network wording. Text only. Never add "certified", "official partner" or the OpenAI logo; set `tier`/`badgeSrc` only after the Partner Portal confirms.
+- `src/config/partners.ts`: OpenAI Partner Network wording. Text only. `short` ("Member of the OpenAI Partner Network") is for the home trust strip and the footer; `sentence` (membership and independence from OpenAI) is for About, `/llms.txt`, `/llms-full.txt` and the chatbot. There is no disclaimer or trademark string; do not add one. Never add "certified", "official partner", "endorsed" or the OpenAI logo; set `tier`/`badgeSrc` only after the Partner Portal confirms.
 - `src/data/testimonials.ts`: empty by design. The section renders nothing until approved quotes are added.
 - `src/content/news/*.md`: "From 3D7" posts (content collection, also `/rss.xml`).
 - `src/data/news.json`: third-party headlines written by `scripts/fetch-news.mjs` at build time. The committed copy is kept if the fetch fails.

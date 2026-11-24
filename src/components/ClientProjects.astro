@@ -14,10 +14,7 @@ import { CLIENT_PROJECTS } from '../data/company';
               <span class="sr-only"> (opens in a new tab)</span>
             </a>
           </h3>
-          <p class="client-meta">
-            {c.sector && <span>{c.sector}</span>}
-            <span class="client-tag">Delivered by 3D7</span>
-          </p>
+          {c.sector && <p class="client-meta">{c.sector}</p>}
         </div>
       </li>
     ))
@@ -67,12 +64,5 @@ import { CLIENT_PROJECTS } from '../data/company';
     gap: 6px 12px;
     font-size: 0.9rem;
     color: var(--text-muted);
-  }
-  .client-tag {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--lime-text);
   }
 </style>
