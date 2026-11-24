@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import OpenAIPartner from '../components/OpenAIPartner.astro';
 import EndCta from '../components/EndCta.astro';
-import { COMPANY, FOUNDER, PRODUCTS, SITE_URL } from '../data/company';
+import { COMPANY, FOUNDER, PRODUCTS, SITE_URL, productCountWord } from '../data/company';
 
 const crumbs = [{ name: 'About', path: '/about/' }];
 const personLd = {
@@ -18,7 +18,7 @@ const personLd = {
 
 <Base
   title="About 3D7 Technologies and founder Richard Awe | 3D7"
-  description="3D7 Technologies is an AI transformation company in Manchester, founded by AI architect Richard Awe. We advise on AI adoption and run eight products of our own."
+  description={`3D7 Technologies is an AI transformation company in Manchester, founded by AI architect Richard Awe. We advise on AI adoption and run ${productCountWord()} products of our own.`}
   path="/about/"
   breadcrumbs={crumbs}
   jsonLd={[personLd]}

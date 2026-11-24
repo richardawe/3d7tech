@@ -23,8 +23,10 @@ export const COMPANY = {
     instagram: 'https://www.instagram.com/3d7tech/',
   },
   xHandle: '@3d7techdotcom',
-  summary:
-    'We help you plan AI adoption, redesign the work around it and bring your staff with you, then we build the agents and integrations that make it stick. We run eight AI products of our own, so our advice comes from shipping.',
+  // A getter, because PRODUCTS (which sets the count) is defined further down this file.
+  get summary(): string {
+    return `We help you plan AI adoption, redesign the work around it and bring your staff with you, then we build the agents and integrations that make it stick. We run ${productCountWord()} AI products of our own, so our advice comes from shipping.`;
+  },
 };
 
 export const FOUNDER = {
@@ -210,10 +212,8 @@ export const PRODUCTS: Product[] = [
     name: 'Matchday Africa',
     url: 'https://matchday.africa',
     line: 'Live scores, short match reels, free predictions and radio for African football fans.',
-    logo: '/images/products/matchday-africa.svg',
+    logo: '/images/products/matchday-africa.png',
     logoAlt: 'Matchday Africa logo',
-    logoWide: true,
-    logoChip: true,
   },
   {
     name: 'ngr.ltd',
@@ -228,6 +228,8 @@ export const PRODUCTS: Product[] = [
     name: 'Waterline',
     url: 'https://waterline.ng',
     line: 'Credit infrastructure for Nigerian lenders, with collections over WhatsApp.',
+    logo: '/images/products/waterline.png',
+    logoAlt: 'Waterline logo',
   },
   {
     name: 'Going Concern Lab',
@@ -259,6 +261,19 @@ export const PRODUCTS: Product[] = [
     logoAlt: 'Phone Proud logo',
   },
 ];
+
+const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+/** How many products we run, in words ("nine"), from PRODUCTS, so the copy stays right when a product is added. */
+export function productCountWord(): string {
+  return NUMBER_WORDS[PRODUCTS.length] ?? String(PRODUCTS.length);
+}
+
+/** productCountWord() with a capital letter, for the start of a heading ("Nine"). */
+export function productCountTitle(): string {
+  const w = productCountWord();
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}
 
 export interface ClientProject {
   name: string;
@@ -362,7 +377,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'Do you build as well as advise?',
-    a: 'Yes. We build AI agents, MCP and API integrations, WhatsApp operations and AI-ready websites, and we run eight AI products of our own.',
+    a: `Yes. We build AI agents, MCP and API integrations, WhatsApp operations and AI-ready websites, and we run ${productCountWord()} AI products of our own.`,
   },
   {
     q: 'What is the difference between process analysis and process redesign?',
@@ -405,7 +420,7 @@ ${build}
 FREE TOOLS
 ${tools}
 
-3D7'S OWN PRODUCTS (eight in production)
+3D7'S OWN PRODUCTS (${productCountWord()} in production)
 ${products}
 
 CLIENT PROJECTS DELIVERED BY 3D7

@@ -6,7 +6,7 @@ import ClientProjects from '../components/ClientProjects.astro';
 import Testimonials from '../components/Testimonials.astro';
 import Faq from '../components/Faq.astro';
 import EndCta from '../components/EndCta.astro';
-import { COMPANY, SERVICE_STEPS, FAQS, PRODUCTS } from '../data/company';
+import { COMPANY, SERVICE_STEPS, FAQS, PRODUCTS, productCountWord, productCountTitle } from '../data/company';
 import { faqLd } from '../lib/schema';
 
 const stalls = [
@@ -51,7 +51,7 @@ const websiteLd = {
       <h1>AI transformation your team <em>actually uses</em>.</h1>
       <p class="lede">
         We help you plan AI adoption, redesign the work around it and bring your staff with you, then we build the agents
-        and integrations that make it stick. We run eight AI products of our own, so our advice comes from shipping.
+        and integrations that make it stick. We run {productCountWord()} AI products of our own, so our advice comes from shipping.
       </p>
       <div class="btn-row hero-ctas">
         <a class="btn btn--primary" href="/readiness-check/">Take the free readiness check</a>
@@ -153,7 +153,7 @@ const websiteLd = {
     <div class="wrap">
       <div class="section-head">
         <p class="label">Proof we build and ship</p>
-        <h2 id="proof-h">Eight products of <em>our own</em>, in production</h2>
+        <h2 id="proof-h">{productCountTitle()} products of <em>our own</em>, in production</h2>
         <p class="lede">
           We design, build and run these ourselves. They are where we test the agents, integrations and adoption methods we
           bring to your business.
@@ -236,6 +236,21 @@ const websiteLd = {
     .hero-inner .hero-ctas {
       order: 3;
       margin-top: 24px;
+    }
+  }
+  /* Phones (up to 480px): tighter spacing so all three hero calls to action (readiness check, AI
+     plan, Book a call) sit above the sticky call bar and the folded cookie row at 390x844. */
+  @media (max-width: 480px) {
+    .hero {
+      padding-top: 32px;
+    }
+    .hero-inner .trust {
+      gap: 6px 24px;
+      padding-top: 12px;
+    }
+    .hero-inner .hero-ctas {
+      margin-top: 16px;
+      row-gap: 8px;
     }
   }
   .trust strong {

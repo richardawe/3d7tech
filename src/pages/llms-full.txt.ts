@@ -6,6 +6,7 @@ import {
   FOUNDER,
   FREE_TOOLS,
   PRODUCTS,
+  productCountWord,
   SERVICE_STEPS,
   SITE_URL,
 } from '../data/company';
@@ -65,7 +66,7 @@ ${SITE_URL}${t.path}`).join('\n\n')}
 
 The readiness check covers five areas: ${DIMENSIONS.map((d) => d.name).join(', ')}. Each area has two questions. The result is shown on the page with no email needed. Leaving your details unlocks a PDF plan with actions for every area and a suggested 90-day sequence.
 
-## Our products (eight in production)
+## Our products (${productCountWord()} in production)
 
 ${PRODUCTS.map((p) => `- ${p.name} (${p.url}): ${p.line}`).join('\n')}
 

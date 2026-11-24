@@ -5,12 +5,17 @@
  * Handles the flowchart shapes the plan prompt asks for: `A[Label] --> B[Label]`, other node
  * brackets ((), {}, ([ ]), [( )], (( ))), chained edges, `-->|label|` and `-- label -->` edge
  * text, and `A & B` fan-outs. Steps are numbered in the order nodes first appear. A step that
- * points back to an earlier step, or branches, says where it goes next.
+ * branches or jumps forward says where it goes next (`next`). A step that points back to an earlier
+ * step (a loop) gets its own line per loop, `Then back to step N: <name>` (`loops`), so the PDF never
+ * prints "8. Referral Programme. Then step 2.".
  */
 
 export interface PlanStep {
   text: string;
+  /** Forward branch or jump, appended to the step text: "Then step 5." */
   next?: string;
+  /** Loop-back lines, each printed on its own line: "Then back to step 2: Lead Capture". */
+  loops?: string[];
 }
 
 const NODE = /([A-Za-z0-9_]+)\s*(\(\(|\(\[|\[\(|\[\[|\[\/|\[\\|\[|\(|\{\{|\{|>)?/y;
@@ -109,10 +114,22 @@ export function mermaidToSteps(code: string): PlanStep[] {
   const index = new Map(order.map((id, i) => [id, i]));
   return order.map((id, i) => {
     const targets = edges.get(id) || [];
-    const straightOn = targets.length === 1 && index.get(targets[0]) === i + 1;
-    if (!targets.length || straightOn) return { text: labels.get(id)! };
-    const names = targets.map((t) => `step ${(index.get(t) ?? 0) + 1}`);
-    const joined = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}` : names[0];
-    return { text: labels.get(id)!, next: `Then ${joined}.` };
+    const at = (t: string) => index.get(t) ?? 0;
+    const forward = targets.filter((t) => at(t) > i);
+    const back = targets.filter((t) => at(t) <= i);
+    const step: PlanStep = { text: labels.get(id)! };
+
+    const straightOn = forward.length === 1 && at(forward[0]) === i + 1;
+    if (forward.length && !straightOn) {
+      const names = forward.map((t) => `step ${at(t) + 1}`);
+      const joined = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}` : names[0];
+      step.next = `Then ${joined}.`;
+    }
+    if (back.length) {
+      // With a forward route as well, the loop is the other option ("Or back to ..."), not the only one.
+      const lead = forward.length ? 'Or back' : 'Then back';
+      step.loops = back.map((t) => `${lead} to step ${at(t) + 1}: ${labels.get(t)}`);
+    }
+    return step;
   });
 }

@@ -180,7 +180,7 @@ export default function AiPlan({ calendly }: Props) {
         pdf.heading('The workflow, step by step');
         steps.forEach((s, i) => {
           const text = s.next ? `${s.text}${/[.?!]$/.test(s.text) ? '' : '.'} ${s.next}` : s.text;
-          pdf.numbered(i + 1, text);
+          pdf.numbered(i + 1, text, s.loops);
         });
       }
       pdf.heading('Want help putting this in place?');
