@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Phone Proud">
+  <title>Phone Proud</title>
+  <circle cx="32" cy="32" r="30" fill="#1D3A8A"/>
+  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-opacity=".28" stroke-width="2"/>
+  <path fill="#FFFFFF" d="M23 15h12.2c7.6 0 12.3 4 12.3 10.6 0 6.7-4.8 10.8-12.4 10.8H31V49h-8V15zm8 6.6v8.3h3.6c3 0 4.8-1.5 4.8-4.2 0-2.6-1.8-4.1-4.8-4.1H31z"/>
+</svg>
