@@ -70,7 +70,7 @@ The readiness check covers five areas: ${DIMENSIONS.map((d) => d.name).join(', '
 
 ${PRODUCTS.map((p) => `- ${p.name} (${p.url}): ${p.line}`).join('\n')}
 
-## Client projects delivered by 3D7
+## Client projects we delivered
 
 ${CLIENT_PROJECTS.map((c) => `- ${c.name} (${c.url})${c.sector ? `: ${c.sector}` : ''}`).join('\n')}
 
@@ -83,8 +83,6 @@ ${FOUNDER.bio.join(' ')}
 ## Partners
 
 ${OPENAI_PARTNER.sentence}
-
-${OPENAI_PARTNER.disclaimer}
 
 ## Frequently asked questions
 

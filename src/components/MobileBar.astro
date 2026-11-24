@@ -7,6 +7,23 @@ import { COMPANY } from '../data/company';
   <a class="btn btn--primary btn--sm" href="/readiness-check/">Take the readiness check</a>
 </div>
 
+<script>
+  // Publish the call bar's real height (it grows when a label wraps on narrow phones, and changes
+  // when the cookie row folds into it) as --mbar-h, so the cookie row sits exactly on top of it.
+  const bar = document.querySelector<HTMLElement>('.mbar');
+  if (bar) {
+    const root = document.documentElement;
+    const update = () => {
+      const h = bar.getBoundingClientRect().height;
+      if (h > 0) root.style.setProperty('--mbar-h', `${h}px`);
+      else root.style.removeProperty('--mbar-h');
+    };
+    update();
+    // border-box, so padding changes (the cookie row trims the top padding) are caught too.
+    new ResizeObserver(update).observe(bar, { box: 'border-box' });
+  }
+</script>
+
 <style>
   .mbar {
     display: none;

@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import OpenAIPartner from '../components/OpenAIPartner.astro';
 import EndCta from '../components/EndCta.astro';
 import { BUILD_SERVICES, COMPANY, SERVICE_STEPS, SITE_URL } from '../data/company';
 
@@ -45,9 +44,6 @@ const serviceLd = [
       Six workstreams: five that change how your business works with AI, and one that builds the tools. Take one, or run
       them together as a programme.
     </p>
-    <div class="partner">
-      <OpenAIPartner variant="inline" />
-    </div>
   </PageHero>
 
   <nav class="wrap jump" aria-label="On this page">
@@ -151,9 +147,6 @@ const serviceLd = [
 </Base>
 
 <style>
-  .partner {
-    margin-top: 28px;
-  }
   .jump {
     padding-top: 24px;
     padding-bottom: 8px;

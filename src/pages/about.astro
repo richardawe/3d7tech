@@ -54,7 +54,7 @@ const personLd = {
     <div class="wrap">
       <div class="section-head">
         <p class="label">The company</p>
-        <h2 id="company-h">We run {PRODUCTS.length} products of <em>our own</em></h2>
+        <h2 id="company-h">We run {productCountWord()} products of <em>our own</em></h2>
         <p class="lede">
           {PRODUCTS.map((p) => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Running them keeps our advice grounded in
           what it takes to build, ship and support AI software.

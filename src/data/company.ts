@@ -25,7 +25,7 @@ export const COMPANY = {
   xHandle: '@3d7techdotcom',
   // A getter, because PRODUCTS (which sets the count) is defined further down this file.
   get summary(): string {
-    return `We help you plan AI adoption, redesign the work around it and bring your staff with you, then we build the agents and integrations that make it stick. We run ${productCountWord()} AI products of our own, so our advice comes from shipping.`;
+    return `We help you plan AI adoption, redesign the work around it and bring your staff with you, then we build the agents and integrations that make it stick. We run ${productCountWord()} AI products of our own.`;
   },
 };
 
@@ -183,8 +183,6 @@ export interface Product {
   name: string;
   url: string;
   line: string;
-  image?: string; // phone screenshot
-  imageAlt?: string;
   logo?: string; // official product logo, from public/images/products/
   logoAlt?: string;
   logoWide?: boolean; // wide wordmark: 48px tall slot instead of square
@@ -198,13 +196,12 @@ export const PRODUCTS: Product[] = [
     line: 'Free UK property data (EPC, flood, planning, price history) and the PRISM API for conveyancers.',
     logo: '/images/products/housedata.png',
     logoAlt: 'Housedata logo',
+    logoChip: true,
   },
   {
     name: 'Requstory',
     url: 'https://requstory.com',
     line: 'The index AI agents use to buy from B2B suppliers.',
-    image: '/images/requstorymobile.png',
-    imageAlt: 'Requstory on a phone screen',
     logo: '/images/products/requstory.svg',
     logoAlt: 'Requstory logo',
   },
@@ -219,8 +216,6 @@ export const PRODUCTS: Product[] = [
     name: 'ngr.ltd',
     url: 'https://ngr.ltd',
     line: 'A free website and CV at your own ngr.ltd address, with Nigerian jobs to apply to.',
-    image: '/images/ngrltd-mobile.png',
-    imageAlt: 'ngr.ltd on a phone screen',
     logo: '/images/products/ngrltd.svg',
     logoAlt: 'ngr.ltd logo',
   },
@@ -383,10 +378,6 @@ export const FAQS: Faq[] = [
     q: 'What is the difference between process analysis and process redesign?',
     a: 'Process analysis maps how the work runs today, finds the bottlenecks and hand-offs, and agrees which steps to automate with AI. Process redesign takes that map and designs the new workflow, with a baseline to measure it against and written steps for the new way of working.',
   },
-  {
-    q: 'How do we start?',
-    a: 'Book a call. We will talk through where your business is with AI, what you want it to do and whether we are the right fit.',
-  },
 ];
 
 export const CONTACT_TOPICS = [
@@ -423,7 +414,7 @@ ${tools}
 3D7'S OWN PRODUCTS (${productCountWord()} in production)
 ${products}
 
-CLIENT PROJECTS DELIVERED BY 3D7
+CLIENT PROJECTS WE DELIVERED
 ${clients}
 
 FOUNDER

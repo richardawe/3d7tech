@@ -119,7 +119,7 @@ export default function ContactForm({ topics }: Props) {
 
       <label className="check" htmlFor="c-consent">
         <input id="c-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        <span>I agree that 3D7 can store these details and contact me about my enquiry.</span>
+        <span>3D7 can keep these details and email me about this enquiry.</span>
       </label>
 
       {error && (

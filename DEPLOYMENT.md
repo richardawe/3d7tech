@@ -32,9 +32,9 @@ Secrets live in `public_html/api/.htaccess` on the server as `SetEnv` lines. Thi
 ```apache
 SetEnv OPENROUTER_API_KEY sk-or-...
 # Optional:
-SetEnv OPENROUTER_MODEL nvidia/nemotron-3.5-super-vl:free
-SetEnv OPENROUTER_FALLBACK_MODEL google/gemma-4-26b-a4b-it:free
-SetEnv OPENROUTER_FALLBACK_MODEL_2 inclusionai/ling-3.2-flash:free
+SetEnv OPENROUTER_MODEL particle-ai/particle-1:free
+SetEnv OPENROUTER_FALLBACK_MODEL dots-studio/dots-3-note-preview:free
+SetEnv OPENROUTER_FALLBACK_MODEL_2 nvidia/nemotron-3.5-lightning:free
 SetEnv LEAD_NOTIFY_EMAIL richard.awe@3d7tech.com
 SetEnv MAIL_FROM noreply@3d7tech.com
 SetEnv LEADS_DIR /home/<cpaneluser>/3d7-leads
@@ -44,9 +44,9 @@ SetEnv HUBSPOT_TOKEN <private app token>
 | Setting | Default | Notes |
 | --- | --- | --- |
 | `OPENROUTER_API_KEY` | none | Needed by the AI plan tool. `api/config.php` (gitignored) also works. |
-| `OPENROUTER_MODEL` | `nvidia/nemotron-3.5-super-vl:free` | Model for the AI plan tool, called with reasoning off (`reasoning.effort: none`) and `max_tokens` 8192. |
-| `OPENROUTER_FALLBACK_MODEL` | `google/gemma-4-26b-a4b-it:free` | Tried next if the primary stops at the token limit, returns no content, is rate-limited (429), errors upstream or times out. Each model call is capped at about 8 seconds and the whole model chain at about 20 seconds, then the visitor sees a friendly busy message. |
-| `OPENROUTER_FALLBACK_MODEL_2` | `inclusionai/ling-3.2-flash:free` | Second fallback, tried the same way if the first fallback fails. From a different provider, so one provider's rate limit does not stop the whole chain. |
+| `OPENROUTER_MODEL` | `particle-ai/particle-1:free` | Model for the AI plan tool, called with reasoning off (`reasoning.effort: none`) and `max_tokens` 8192. |
+| `OPENROUTER_FALLBACK_MODEL` | `dots-studio/dots-3-note-preview:free` | Tried next if the primary stops at the token limit, returns no content, is rate-limited (429), errors upstream or times out. Each model call is capped at about 10 seconds and the whole model chain at about 28 seconds, then the visitor sees a friendly busy message. |
+| `OPENROUTER_FALLBACK_MODEL_2` | `nvidia/nemotron-3.5-lightning:free` | Second fallback, tried the same way if the first fallback fails. From a different provider, so one provider's rate limit does not stop the whole chain. |
 | `LEAD_NOTIFY_EMAIL` | `richard.awe@3d7tech.com` | Where new-lead emails go |
 | `MAIL_FROM` | `noreply@3d7tech.com` | Must be able to send: set up the mailbox or forwarder, and turn on SPF and DKIM in cPanel Email Deliverability |
 | `LEADS_DIR` | `public_html/api/data/` | Put this outside the web root. Create it with `chmod 0750`. |

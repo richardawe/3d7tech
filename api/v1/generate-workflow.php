@@ -6,11 +6,11 @@ ini_set('log_errors', '1');
 require_once __DIR__ . '/../lib/bootstrap.php';
 header('X-Content-Type-Options: nosniff');
 
-// Time budget: the website fetch (up to 6 seconds) plus the model chain (up to about 20 seconds,
-// about 8 seconds per model) must finish in about 26 seconds, so the visitor sees a friendly
+// Time budget: the website fetch (up to 6 seconds) plus the model chain (up to about 28 seconds,
+// about 10 seconds per model) must finish in about 34 seconds, so the visitor sees a friendly
 // message rather than a gateway timeout.
 const WORKFLOW_FETCH_BUDGET_SECONDS = 6;
-const WORKFLOW_CHAIN_BUDGET_SECONDS = 20;
+const WORKFLOW_CHAIN_BUDGET_SECONDS = 28;
 const WORKFLOW_BUDGET_SECONDS = WORKFLOW_FETCH_BUDGET_SECONDS + WORKFLOW_CHAIN_BUDGET_SECONDS;
 $workflowDeadline = microtime(true) + WORKFLOW_BUDGET_SECONDS;
 @set_time_limit(WORKFLOW_BUDGET_SECONDS + 10);
@@ -225,22 +225,22 @@ if (!$apiKey) {
 //   OPENROUTER_FALLBACK_MODEL_2  second fallback, tried the same way if the first fallback fails
 // openai/gpt-oss-120b:free was withdrawn by OpenRouter in Nov 2026. The second fallback is from a
 // different provider, so one provider's rate limit does not stop every model in the chain.
-const OPENROUTER_DEFAULT_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
-const OPENROUTER_DEFAULT_FALLBACK_MODEL = 'google/gemma-4-26b-a4b-it:free';
-const OPENROUTER_DEFAULT_FALLBACK_MODEL_2 = 'inclusionai/ling-3.2-flash:free';
+const OPENROUTER_DEFAULT_MODEL = 'particle-ai/particle-1:free';
+const OPENROUTER_DEFAULT_FALLBACK_MODEL = 'dots-studio/dots-3-note-preview:free';
+const OPENROUTER_DEFAULT_FALLBACK_MODEL_2 = 'nvidia/nemotron-3.5-lightning:free';
 // Enough for the full JSON plan (roughly 1,000-2,000 tokens) with room to spare if a model
-// reasons despite effort "none". Both default models allow at least 32,768 output tokens.
+// reasons despite effort "none".
 const OPENROUTER_MAX_TOKENS = 8192;
-// Each model call may run for at most about 8 seconds, so a slow model hands over to the next one
+// Each model call may run for at most about 10 seconds, so a slow model hands over to the next one
 // in good time.
-const OPENROUTER_ATTEMPT_SECONDS = 8;
+const OPENROUTER_ATTEMPT_SECONDS = 10;
 // At most this many model calls per request (primary and two fallbacks, or one retry when only one
-// distinct model is configured), all inside the 20-second chain budget. A retry of the same model
+// distinct model is configured), all inside the 28-second chain budget. A retry of the same model
 // waits about 2 seconds first.
 const OPENROUTER_MAX_ATTEMPTS = 3;
 const OPENROUTER_RETRY_DELAY_SECONDS = 2;
 // Do not start a model call with less time than this left. Low enough that the second fallback
-// still gets a try (about 4 seconds) after two 8-second timeouts.
+// still gets a try (about 8 seconds) after two 10-second timeouts.
 const OPENROUTER_MIN_ATTEMPT_SECONDS = 3;
 
 /**
@@ -437,23 +437,23 @@ $primaryModel   = workflow_pick_model('OPENROUTER_MODEL', OPENROUTER_DEFAULT_MOD
 $fallbackModel  = workflow_pick_model('OPENROUTER_FALLBACK_MODEL', OPENROUTER_DEFAULT_FALLBACK_MODEL);
 $fallbackModel2 = workflow_pick_model('OPENROUTER_FALLBACK_MODEL_2', OPENROUTER_DEFAULT_FALLBACK_MODEL_2);
 
-// The model chain gets about 20 seconds from here, and never runs past the whole-request deadline.
+// The model chain gets about 28 seconds from here, and never runs past the whole-request deadline.
 $workflowDeadline = min($workflowDeadline, microtime(true) + WORKFLOW_CHAIN_BUDGET_SECONDS);
 
 $attempts = [];
 $workflow = null;
 
-// Try the primary model, then the first fallback, then the second, each for about 8 seconds. On a
+// Try the primary model, then the first fallback, then the second, each for about 10 seconds. On a
 // failure another call may fix (429, upstream 5xx, timeout, empty or unparseable output,
 // finish_reason "length", or a model-specific 4xx such as a withdrawn model), move to the next
 // free model straight away; if every configured model is the same one, retry it once after about
 // 2 seconds. Auth and credit errors (401, 402, 403) are not retried. The whole chain stays inside
-// about 20 seconds, then the visitor gets the friendly busy message.
+// about 28 seconds, then the visitor gets the friendly busy message.
 $models = array_values(array_unique([$primaryModel, $fallbackModel, $fallbackModel2]));
 $modelIndex = 0;
 $retriedSame = false;
 for ($try = 0; $try < OPENROUTER_MAX_ATTEMPTS; $try++) {
-    // About 8 seconds per call, less if the chain is nearly out of time.
+    // About 10 seconds per call, less if the chain is nearly out of time.
     $timeout = min(OPENROUTER_ATTEMPT_SECONDS, workflow_seconds_left() - 0.5);
     $model = $models[$modelIndex];
     $result = workflow_call_model($model, $prompt, $apiKey, $timeout);
@@ -516,6 +516,10 @@ if (!$workflow) {
 // "from public information" (website) or "from the details you gave" (description).
 unset($workflow['email_subject'], $workflow['email_body']);
 $workflow = workflow_british_plan($workflow);
+// The name the visitor typed wins over the model's guess (page title, PDF and confirmation email).
+if ($businessName !== '') {
+    $workflow['business_name'] = $businessName;
+}
 $workflow['source'] = ($websiteContent === '' && $description !== '') ? 'description' : 'website';
 
 // Persist submission (latest 500)

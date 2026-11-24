@@ -5,7 +5,7 @@ import { PRODUCTS } from '../data/company';
 <ul class="products" role="list">
   {
     PRODUCTS.map((p) => (
-      <li class:list={['card', 'product', { 'product--img': !!p.image }]}>
+      <li class="card product">
         <div class="product-body">
           <div
             class:list={['product-logo', { 'product-logo--wide': p.logoWide, 'product-logo--chip': p.logoChip }]}
@@ -21,7 +21,7 @@ import { PRODUCTS } from '../data/company';
                 height={p.logoWide ? 48 : 56}
               />
             ) : (
-              <span class="product-logo-text">{p.name.charAt(0)}</span>
+              <span class="product-logo-text" aria-hidden="true">{p.name.charAt(0)}</span>
             )}
           </div>
           <h3>{p.name}</h3>
@@ -31,11 +31,6 @@ import { PRODUCTS } from '../data/company';
             <span class="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
-        {p.image && (
-          <div class="product-img">
-            <img src={p.image} alt={p.imageAlt || ''} loading="lazy" decoding="async" width="324" height="543" />
-          </div>
-        )}
       </li>
     ))
   }
@@ -48,6 +43,8 @@ import { PRODUCTS } from '../data/company';
     padding: 0;
     display: grid;
     gap: 16px;
+    /* Each card keeps its own height, so a card with a phone image does not stretch the rest of its row. */
+    align-items: start;
   }
   @media (min-width: 720px) {
     .products {
@@ -97,15 +94,11 @@ import { PRODUCTS } from '../data/company';
     background: var(--logo-well);
     border-radius: 12px;
   }
-  .product-logo--chip img {
-    width: 44px;
-    height: 44px;
-  }
   .product-logo--chip.product-logo--wide img {
     width: 160px;
     height: 48px;
   }
-  /* No official logo (Waterline): the first letter in site type, readable in both themes. */
+  /* Fallback for a product with no official logo: the first letter in site type. */
   .product-logo-text {
     display: flex;
     align-items: center;
@@ -127,22 +120,5 @@ import { PRODUCTS } from '../data/company';
     color: var(--text);
     opacity: 0.86;
     font-size: 0.98rem;
-  }
-  .product-img {
-    margin: 0 -8px -40px;
-    display: flex;
-    justify-content: center;
-    background: var(--surface-2);
-    border-radius: 14px 14px 0 0;
-    padding-top: 16px;
-    max-height: 220px;
-    overflow: hidden;
-  }
-  .product-img img {
-    width: 62%;
-    height: auto;
-    object-fit: cover;
-    object-position: top;
-    border-radius: 12px 12px 0 0;
   }
 </style>

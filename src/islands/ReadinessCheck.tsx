@@ -104,8 +104,7 @@ export default function ReadinessCheck() {
           ))}
         </ul>
         <p className="muted">
-          Answer honestly: there are no wrong answers. Your result appears on this page straight away, and you do not need
-          to give an email address to see it.
+          Your result appears on this page straight away. You do not need to leave an email address to see it.
         </p>
         <button type="button" className="btn btn--primary" onClick={start}>
           Start the check
@@ -204,8 +203,8 @@ export default function ReadinessCheck() {
         <LeadGate
           type="readiness"
           heading="Get your full readiness plan"
-          intro="We'll unlock a PDF with your band and actions for all five areas, plus a suggested 90-day sequence."
-          submitLabel="Unlock my plan"
+          intro="Leave your details to download a PDF with your scores, actions for all five areas, and a suggested 90-day sequence."
+          submitLabel="Get my plan"
           showRoleAndTeam
           getPayload={() => ({
             answers,
