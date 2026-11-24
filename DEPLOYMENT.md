@@ -7,8 +7,10 @@
 A push to `main` runs `.github/workflows/deploy.yml`:
 
 1. Node 20, `npm ci`, `npm run build` (the `prebuild` step refreshes `src/data/news.json` and keeps the committed copy if the fetch fails).
-2. `dist/` is uploaded to `public_html/` over FTP.
-3. `api/` is uploaded to `public_html/api/` over FTP with `dangerous-clean-slate: false`. Lead and submission files in `data/` are excluded, so server data is never overwritten.
+2. `dist/` is uploaded over FTP to `server-dir: ./`. The FTP account is rooted at `/home/d7tech/public_html`, so `./` is the web root. (`public_html/` here would create a nested `public_html/public_html/`.)
+3. `api/` is uploaded to `server-dir: ./api/` with `dangerous-clean-slate: false`.
+
+Server-only files are listed in `exclude`. The action (4.3.0) applies `exclude` to both the upload and the delete list, so these are never uploaded, overwritten or deleted: `api/.htaccess` (secrets), `api/config.php` and everything in `api/data/` (leads, submissions, rate limits and the `data/.htaccess` deny rule). The site step also excludes `api/` and the stray `public_html/` folder. Because `api/data/` is excluded, the repo's `api/data/.htaccess` and `index.html` are no longer uploaded: if they are ever missing on the server, upload them by hand.
 
 **A push to `main` goes live at once.** Work on a branch and open a pull request. `.github/workflows/ci.yml` builds and checks every pull request without deploying.
 
@@ -19,6 +21,7 @@ A push to `main` runs `.github/workflows/deploy.yml`:
 | `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` | Secret | FTP deploy |
 | `VITE_CLARITY_ID` | Secret | Passed to the build as `PUBLIC_CLARITY_ID` (a public ID) |
 | `PUBLIC_GA4_ID` | Variable (optional) | Google Analytics 4, loaded only after consent |
+| `PUBLIC_CHAT_ENABLED` | Variable (optional) | Set to `true` to show the chatbot. Leave unset while Ollama is not running on the server. |
 
 The old secrets `VITE_API_KEY`, `VITE_PORTAL_ID`, `VITE_FORM_ID` and `VITE_3D_STRATEGY_FORM_ID` are no longer used and should be deleted.
 
@@ -29,6 +32,7 @@ Secrets live in `public_html/api/.htaccess` on the server as `SetEnv` lines. Thi
 ```apache
 SetEnv OPENROUTER_API_KEY sk-or-...
 # Optional:
+SetEnv OPENROUTER_MODEL nvidia/nemotron-3.5-super-vl:free
 SetEnv LEAD_NOTIFY_EMAIL richard.awe@3d7tech.com
 SetEnv MAIL_FROM noreply@3d7tech.com
 SetEnv LEADS_DIR /home/<cpaneluser>/3d7-leads
@@ -38,6 +42,7 @@ SetEnv HUBSPOT_TOKEN <private app token>
 | Setting | Default | Notes |
 | --- | --- | --- |
 | `OPENROUTER_API_KEY` | none | Needed by the AI plan tool. `api/config.php` (gitignored) also works. |
+| `OPENROUTER_MODEL` | `nvidia/nemotron-3.5-super-vl:free` | Model for the AI plan tool. Only `:free` models are used unless `SetEnv OPENROUTER_ALLOW_PAID 1` is also set, which needs Richard's approval for the spend. |
 | `LEAD_NOTIFY_EMAIL` | `richard.awe@3d7tech.com` | Where new-lead emails go |
 | `MAIL_FROM` | `noreply@3d7tech.com` | Must be able to send: set up the mailbox or forwarder, and turn on SPF and DKIM in cPanel Email Deliverability |
 | `LEADS_DIR` | `public_html/api/data/` | Put this outside the web root. Create it with `chmod 0750`. |

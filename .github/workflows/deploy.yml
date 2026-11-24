@@ -30,15 +30,8 @@ jobs:
           # Public IDs only. Never put a secret in a PUBLIC_* variable: it ships in the HTML.
           PUBLIC_CLARITY_ID: ${{ secrets.VITE_CLARITY_ID }}
           PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
-
-      - name: Ensure remote directories exist
-        env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-          lftp -e "mkdir -p public_html/assets; quit" -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" || true
+          # Chatbot stays off unless the repository variable is set to "true" (needs Ollama on the server).
+          PUBLIC_CHAT_ENABLED: ${{ vars.PUBLIC_CHAT_ENABLED }}
 
       - name: Deploy frontend to cPanel via FTP
         uses: SamKirkland/FTP-Deploy-Action@4.3.0
@@ -46,14 +39,22 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: public_html/
+          # The FTP account is rooted at /home/d7tech/public_html, so ./ is the web root.
+          server-dir: ./
           local-dir: ./dist/
           log-level: verbose
+          dangerous-clean-slate: false
+          # Excluded paths are neither uploaded nor deleted. api/ is deployed by the next step and
+          # holds server-only files; public_html/ is the stray nested copy from the first deploy.
           exclude: |
             **/.git*
             **/.git*/**
             **/node_modules/**
             **/.DS_Store
+            api
+            api/**
+            public_html
+            public_html/**
 
       - name: Deploy API files to cPanel via FTP
         uses: SamKirkland/FTP-Deploy-Action@4.3.0
@@ -61,20 +62,20 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: public_html/api/
+          server-dir: ./api/
           local-dir: ./api/
           dangerous-clean-slate: false
-          # Never touch lead or submission files on the server. Only data/.htaccess and
-          # data/index.html are uploaded from data/ (the rest of data/ is gitignored anyway).
+          # Server-only files are excluded, so they are never uploaded, overwritten or deleted:
+          # .htaccess (SetEnv secrets), config.php, and everything in data/ (leads, submissions,
+          # rate limits, and the data/.htaccess deny rule already on the server).
           exclude: |
             **/.git*
             **/.git*/**
             **/.DS_Store
+            .htaccess
             config.php
-            data/leads.jsonl
-            data/*.jsonl
-            data/*.json
-            data/*.csv
+            data
+            data/**
 
       - name: Deployment notification
         if: success()
