@@ -46,7 +46,7 @@ Nothing loads until the visitor clicks Accept (localStorage `3d7_consent` = `1`)
 
 - `api/lib/bootstrap.php`: shared helpers: `api_env()` (reads SetEnv values, including `REDIRECT_` copies), CORS for `https://3d7tech.com`, `api_data_dir()` (`LEADS_DIR` or `api/data/`), hashed IPs, `flock` rate limits.
 - `api/v1/lead.php`: contact, readiness and AI plan leads. Honeypot, 3-second timing check, 5 per IP per 10 minutes, saves to `leads.jsonl`, emails via `mail()`, optional HubSpot upsert when `HUBSPOT_TOKEN` is set.
-- `api/v1/generate-workflow.php`: AI plan tool (OpenRouter). The model comes from `OPENROUTER_MODEL` (default `nvidia/nemotron-3.5-super-vl:free`); non-`:free` models are refused unless `OPENROUTER_ALLOW_PAID=1`. Called at `https://3d7tech.com/api/v1/generate-workflow`; keep the URL and request shape.
+- `api/v1/generate-workflow.php`: AI plan tool (OpenRouter). The model comes from `OPENROUTER_MODEL` (default `nvidia/nemotron-3.5-super-vl:free`), with one retry on `OPENROUTER_FALLBACK_MODEL` (default `google/gemma-4-26b-a4b-it:free`). Reasoning is off, `max_tokens` is 8192 and the request is capped at about 25 seconds. Non-`:free` models are refused unless `OPENROUTER_ALLOW_PAID=1`; `openrouter/free` is never used. Called at `https://3d7tech.com/api/v1/generate-workflow`; keep the URL and request shape.
 - `api/v1/chat/completions.php`: OpenAI-compatible proxy to Ollama, used by the chatbot. Ollama is not running on the live server, so the chatbot is switched off by default.
 - `api/v1/save-strategy.php`: legacy endpoint, kept working.
 - `api/data/` is gitignored apart from `.htaccess` (deny all) and `index.html`.

@@ -103,6 +103,10 @@ for (const f of files) {
   }
 }
 
+// /sitemap.xml is a 301 to /sitemap-index.xml in public/.htaccess. A real file would never be
+// served (the redirect runs first), so the build must not produce one.
+if (fs.existsSync(path.join(DIST, 'sitemap.xml'))) problems.push('sitemap.xml: the build must not output this file (it is redirected to sitemap-index.xml)');
+
 console.log(`Checked ${titles.size} pages.`);
 if (problems.length) {
   console.error(`\n${problems.length} problem(s):\n- ` + problems.join('\n- '));
