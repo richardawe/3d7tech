@@ -5,7 +5,7 @@ import { PRODUCTS } from '../data/company';
 <ul class="products" role="list">
   {
     PRODUCTS.map((p) => (
-      <li class:list={['card', 'product', { 'product--img': !!p.image }]}>
+      <li class="card product">
         <div class="product-body">
           <div
             class:list={['product-logo', { 'product-logo--wide': p.logoWide, 'product-logo--chip': p.logoChip }]}
@@ -31,18 +31,6 @@ import { PRODUCTS } from '../data/company';
             <span class="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
-        {p.image && (
-          <div class="product-img">
-            <img
-              src={p.image}
-              alt={p.imageAlt || ''}
-              loading="lazy"
-              decoding="async"
-              width={p.imageWidth ?? 324}
-              height={p.imageHeight ?? 543}
-            />
-          </div>
-        )}
       </li>
     ))
   }
@@ -132,21 +120,5 @@ import { PRODUCTS } from '../data/company';
     color: var(--text);
     opacity: 0.86;
     font-size: 0.98rem;
-  }
-  /* Phone screenshots are shown whole (contain), at one fixed height, never cropped. */
-  .product-img {
-    display: flex;
-    justify-content: center;
-    background: var(--surface-2);
-    border-radius: 14px;
-    padding: 16px 0;
-  }
-  .product-img img {
-    display: block;
-    width: auto;
-    max-width: 100%;
-    height: 204px;
-    object-fit: contain;
-    border-radius: 12px;
   }
 </style>

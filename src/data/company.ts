@@ -183,14 +183,10 @@ export interface Product {
   name: string;
   url: string;
   line: string;
-  image?: string; // phone screenshot
-  imageAlt?: string;
   logo?: string; // official product logo, from public/images/products/
   logoAlt?: string;
   logoWide?: boolean; // wide wordmark: 48px tall slot instead of square
   logoChip?: boolean; // artwork has dark text: sit it on a light chip in both themes
-  imageWidth?: number; // real pixel size of `image`, so it is shown whole without layout shift
-  imageHeight?: number;
 }
 
 export const PRODUCTS: Product[] = [
@@ -206,10 +202,6 @@ export const PRODUCTS: Product[] = [
     name: 'Requstory',
     url: 'https://requstory.com',
     line: 'The index AI agents use to buy from B2B suppliers.',
-    image: '/images/requstorymobile.png',
-    imageAlt: 'Requstory on a phone screen',
-    imageWidth: 324,
-    imageHeight: 543,
     logo: '/images/products/requstory.svg',
     logoAlt: 'Requstory logo',
   },
@@ -224,10 +216,6 @@ export const PRODUCTS: Product[] = [
     name: 'ngr.ltd',
     url: 'https://ngr.ltd',
     line: 'A free website and CV at your own ngr.ltd address, with Nigerian jobs to apply to.',
-    image: '/images/ngrltd-mobile.png',
-    imageAlt: 'ngr.ltd on a phone screen',
-    imageWidth: 324,
-    imageHeight: 576,
     logo: '/images/products/ngrltd.svg',
     logoAlt: 'ngr.ltd logo',
   },

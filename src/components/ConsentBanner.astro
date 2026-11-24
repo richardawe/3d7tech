@@ -18,8 +18,9 @@
 
 <style>
   /* Slim full-width bar on the bottom edge. On desktop it is one row, no taller than 44px. On small
-     screens it sits directly above the sticky call bar (.mbar, MobileBar.astro), which is 69px plus
-     the safe-area inset; the home hero moves its trust strip above the buttons there, so the bar
+     screens it sits directly above the sticky call bar (.mbar, MobileBar.astro). MobileBar measures
+     the bar and sets --mbar-h (its real height, safe-area inset included); the calc() values are
+     only fallbacks for before that script runs. The home hero moves its trust strip above the buttons there, so the bar
      does not cover it. */
   .cookie {
     position: fixed;
@@ -70,7 +71,7 @@
   }
   @media (max-width: 767px) {
     .cookie {
-      bottom: calc(69px + env(safe-area-inset-bottom));
+      bottom: var(--mbar-h, calc(69px + env(safe-area-inset-bottom)));
       padding-bottom: 8px;
     }
     .cookie-inner {
@@ -95,7 +96,7 @@
      keeps the home hero's buttons visible at 390x844 on first load. */
   @media (max-width: 480px) {
     .cookie {
-      bottom: calc(64px + env(safe-area-inset-bottom));
+      bottom: var(--mbar-h, calc(64px + env(safe-area-inset-bottom)));
       padding: 6px 0 0;
       background: var(--mbar-bg);
       backdrop-filter: blur(12px);
