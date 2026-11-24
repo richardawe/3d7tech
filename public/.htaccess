@@ -19,6 +19,7 @@ RewriteRule ^revenue-workflow/?$ /ai-plan/ [R=301,L,NC]
 RewriteRule ^aiQuiz/?$ / [R=301,L,NC]
 RewriteRule ^text2AI/?$ / [R=301,L,NC]
 RewriteRule ^Play-v1\.0\.dmg$ /play/ [R=301,L,NC]
+RewriteRule ^sitemap\.xml$ /sitemap-index.xml [R=301,L]
 
 # real files and directories (Astro writes /about/index.html)
 RewriteCond %{REQUEST_FILENAME} -f [OR]

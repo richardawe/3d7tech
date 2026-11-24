@@ -33,6 +33,7 @@ Secrets live in `public_html/api/.htaccess` on the server as `SetEnv` lines. Thi
 SetEnv OPENROUTER_API_KEY sk-or-...
 # Optional:
 SetEnv OPENROUTER_MODEL nvidia/nemotron-3.5-super-vl:free
+SetEnv OPENROUTER_FALLBACK_MODEL google/gemma-4-26b-a4b-it:free
 SetEnv LEAD_NOTIFY_EMAIL richard.awe@3d7tech.com
 SetEnv MAIL_FROM noreply@3d7tech.com
 SetEnv LEADS_DIR /home/<cpaneluser>/3d7-leads
@@ -42,17 +43,20 @@ SetEnv HUBSPOT_TOKEN <private app token>
 | Setting | Default | Notes |
 | --- | --- | --- |
 | `OPENROUTER_API_KEY` | none | Needed by the AI plan tool. `api/config.php` (gitignored) also works. |
-| `OPENROUTER_MODEL` | `nvidia/nemotron-3.5-super-vl:free` | Model for the AI plan tool. Only `:free` models are used unless `SetEnv OPENROUTER_ALLOW_PAID 1` is also set, which needs Richard's approval for the spend. |
+| `OPENROUTER_MODEL` | `nvidia/nemotron-3.5-super-vl:free` | Model for the AI plan tool, called with reasoning off (`reasoning.effort: none`) and `max_tokens` 8192. |
+| `OPENROUTER_FALLBACK_MODEL` | `google/gemma-4-26b-a4b-it:free` | Tried once if the primary stops at the token limit, returns no content, is rate-limited (429), errors upstream or times out. The whole request is capped at about 25 seconds. |
 | `LEAD_NOTIFY_EMAIL` | `richard.awe@3d7tech.com` | Where new-lead emails go |
 | `MAIL_FROM` | `noreply@3d7tech.com` | Must be able to send: set up the mailbox or forwarder, and turn on SPF and DKIM in cPanel Email Deliverability |
 | `LEADS_DIR` | `public_html/api/data/` | Put this outside the web root. Create it with `chmod 0750`. |
 | `HUBSPOT_TOKEN` | unset | When unset, HubSpot is skipped and leads are only saved and emailed |
 
+Both models must be `:free` unless `SetEnv OPENROUTER_ALLOW_PAID 1` is also set, which needs Richard's approval for the spend. `openrouter/free` (a random-model router) is never used. Failures are logged to the PHP error log with the model and the reason, for example `status=finish_reason=length` or `status=rate_limited`.
+
 `api/data/` ships with an `.htaccess` that denies all web access and an empty `index.html`. After a deploy, `https://3d7tech.com/api/data/leads.jsonl` must return 403.
 
 ## Routing
 
-`public/.htaccess` (deployed to `public_html/.htaccess`) forces HTTPS on the apex domain, 301s the old SPA URLs (`/aboutUs`, `/contactUs`, `/privacyPolicy`, `/revenue-workflow`, `/aiQuiz`, `/text2AI`, `/Play-v1.0.dmg`), serves real files and directories (Astro writes `/about/index.html`), maps extension-less API URLs to `.php`, and serves `/404.html` for missing pages. Apache's DirectorySlash 301s `/about` to `/about/`, which matches the canonical URLs.
+`public/.htaccess` (deployed to `public_html/.htaccess`) forces HTTPS on the apex domain, 301s the old SPA URLs (`/aboutUs`, `/contactUs`, `/privacyPolicy`, `/revenue-workflow`, `/aiQuiz`, `/text2AI`, `/Play-v1.0.dmg`), 301s `/sitemap.xml` to `/sitemap-index.xml` (the build must not output a `sitemap.xml`; `npm run lint` checks), serves real files and directories (Astro writes `/about/index.html`), maps extension-less API URLs to `.php`, and serves `/404.html` for missing pages. Apache's DirectorySlash 301s `/about` to `/about/`, which matches the canonical URLs.
 
 ## Play download
 
