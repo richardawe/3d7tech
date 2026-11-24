@@ -12,6 +12,7 @@ ini_set('display_errors', 0);
 ini_set('log_errors', 1);
 
 require_once __DIR__ . '/../../lib/bootstrap.php';
+header('X-Content-Type-Options: nosniff');
 
 // CORS: the chatbot is served only from https://3d7tech.com, so only that origin is allowed.
 // Preflight requests are answered with 204 by api_cors().

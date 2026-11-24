@@ -22,14 +22,14 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 6px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--hairline);
   border-radius: 999px;
-  color: var(--paper);
+  color: var(--text);
 }
 
 .progress {
   height: 4px;
-  background: var(--ink3);
+  background: var(--surface-2);
   border-radius: 4px;
   overflow: hidden;
   margin-bottom: 20px;
@@ -37,7 +37,7 @@
 
 .progress-bar {
   height: 100%;
-  background: var(--lime);
+  background: var(--accent);
   transition: width 0.25s ease;
 }
 
@@ -46,7 +46,7 @@
   font-size: 0.78rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--sky);
+  color: var(--link);
   margin-bottom: 12px;
 }
 
@@ -89,32 +89,32 @@
   gap: 12px;
   min-height: 56px;
   padding: 12px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--ink);
+  background: var(--surface);
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .option:hover {
-  border-color: var(--mute);
+  border-color: var(--text);
 }
 
 .option.is-chosen {
-  border-color: var(--lime);
-  background: var(--ink3);
+  border-color: var(--accent-border);
+  background: var(--surface-2);
 }
 
 .option input {
   width: 20px;
   height: 20px;
-  accent-color: var(--lime);
+  accent-color: var(--accent);
   flex-shrink: 0;
   margin: 0;
 }
 
 .option:has(input:focus-visible) {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -124,7 +124,7 @@
 
 .result-band {
   font-size: clamp(2.4rem, 5vw, 3.6rem);
-  color: var(--lime);
+  color: var(--lime-text);
   font-style: italic;
   margin-bottom: 4px;
 }
@@ -136,7 +136,7 @@
 .result-total {
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  color: var(--mute-strong);
+  color: var(--text-muted-strong);
 }
 
 .result-sub {
@@ -165,20 +165,20 @@
 }
 
 .band--starting {
-  color: #FF9A78;
+  color: var(--ember-text);
 }
 
 .band--building {
-  color: var(--sky);
+  color: var(--link);
 }
 
 .band--ready {
-  color: var(--lime);
+  color: var(--lime-text);
 }
 
 .bar-track {
   height: 10px;
-  background: var(--ink3);
+  background: var(--surface-2);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -190,23 +190,23 @@
 }
 
 .bar-fill--starting {
-  background: var(--ember);
+  background: var(--brand-ember);
 }
 
 .bar-fill--building {
-  background: var(--sky);
+  background: var(--brand-sky);
 }
 
 .bar-fill--ready {
-  background: var(--lime);
+  background: var(--accent);
 }
 
 .weak {
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--ember);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--brand-ember);
   border-radius: 14px;
   padding: 16px 18px;
-  background: var(--ink);
+  background: var(--bg);
 }
 
 .weak-name {
@@ -234,7 +234,7 @@
 }
 
 .unlocked {
-  border-color: var(--lime);
+  border-color: var(--accent-border);
 }
 
 /* AI plan tool */
@@ -248,18 +248,18 @@
   min-height: 44px;
   padding: 0 16px;
   border-radius: 999px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   background: transparent;
-  color: var(--paper);
+  color: var(--text);
   font: inherit;
   font-size: 0.95rem;
   cursor: pointer;
 }
 
 .mode-btn[aria-pressed='true'] {
-  background: var(--lime);
-  color: var(--ink);
-  border-color: var(--lime);
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
 }
 
 .plan-grid {
@@ -274,8 +274,8 @@
 }
 
 .diagram {
-  background: var(--ink);
-  border: 1px solid var(--line);
+  background: var(--bg);
+  border: 1px solid var(--hairline);
   border-radius: 14px;
   padding: 16px;
   overflow-x: auto;
@@ -293,7 +293,7 @@
   white-space: pre-wrap;
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  color: var(--mute-strong);
+  color: var(--text-muted-strong);
 }
 
 .levers {
@@ -312,7 +312,7 @@
 
 .levers .num {
   font-family: var(--font-mono);
-  color: var(--lime);
+  color: var(--lime-text);
   font-size: 0.9rem;
   padding-top: 2px;
   flex-shrink: 0;
@@ -331,23 +331,23 @@
   text-align: left;
   min-height: 56px;
   padding: 12px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
   cursor: pointer;
 }
 
 .history button:hover {
-  border-color: var(--lime);
+  border-color: var(--accent-border);
 }
 
 .spinner {
   width: 16px;
   height: 16px;
   border: 2px solid rgba(11, 14, 19, 0.3);
-  border-top-color: var(--ink);
+  border-top-color: var(--accent-text);
   border-radius: 50%;
   display: inline-block;
   animation: spin 0.8s linear infinite;
@@ -360,5 +360,5 @@
 }
 
 .thanks {
-  border-color: var(--lime);
+  border-color: var(--accent-border);
 }

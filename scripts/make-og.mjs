@@ -1,5 +1,6 @@
-// Renders public/og/default.png (1200x630) from the brand: ink background, the 3D7 logo and the
-// home H1 in Instrument Serif. Run with `npm run og` after changing the headline. Needs Playwright
+// Renders public/og/default.png (1200x630) from the brand: ink background, the dark-mode 3D7 lockup
+// (stepped 7, no paper tile) and the home H1 in Instrument Serif. scripts/make-logo-assets.mjs
+// also writes this PNG from public/og/default.svg; use this script if that rasteriser is unavailable. Run with `npm run og` after changing the headline. Needs Playwright
 // and Chromium installed locally; the output PNG is committed, so CI does not run this.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -11,7 +12,7 @@ const { chromium } = await import('playwright').catch(() => createRequire(import
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const font = (p) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'node_modules', p)).toString('base64');
-const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'public/images/logo/logo-small.png')).toString('base64');
+const logo = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(root, 'public/images/logo/logo-dark.svg')).toString('base64');
 
 const html = `<!doctype html><html><head><style>
 @font-face { font-family: 'IS'; src: url(${font('@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2')}); }
@@ -25,8 +26,8 @@ body { width: 1200px; height: 630px; background: #0B0E13; color: #F3EFE6; positi
 .glow { position: absolute; inset: 0;
   background: radial-gradient(520px 380px at 15% 25%, rgba(200,240,74,.18), transparent 70%), radial-gradient(520px 380px at 90% 10%, rgba(255,106,61,.16), transparent 70%); }
 .wrap { position: absolute; inset: 72px 80px; display: flex; flex-direction: column; justify-content: space-between; }
-.logo { display: inline-flex; background: #F3EFE6; border-radius: 16px; padding: 8px 14px; width: max-content; }
-.logo img { height: 72px; display: block; }
+.logo { display: inline-flex; width: max-content; }
+.logo img { height: 112px; display: block; }
 .label { font-family: 'GM'; font-size: 22px; letter-spacing: .14em; text-transform: uppercase; color: #C8F04A; margin-bottom: 20px; }
 h1 { font-family: 'IS'; font-weight: 400; font-size: 92px; line-height: 1.02; letter-spacing: -0.01em; max-width: 1000px; }
 h1 em { color: #C8F04A; font-style: italic; }

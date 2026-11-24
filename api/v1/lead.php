@@ -18,6 +18,7 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
 require_once __DIR__ . '/../lib/bootstrap.php';
+header('X-Content-Type-Options: nosniff');
 
 const LEAD_MAX_BODY = 32768; // 32 KB
 const LEAD_MIN_SECONDS = 3;

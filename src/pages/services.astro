@@ -33,8 +33,8 @@ const serviceLd = [
 ---
 
 <Base
-  title="AI transformation services: strategy, adoption, build | 3D7"
-  description="AI strategy and roadmaps, process redesign, staff training and adoption, AI governance, plus agents, MCP and API integrations connected to your own systems."
+  title="AI transformation services: strategy, process, change | 3D7"
+  description="AI strategy and roadmaps, process analysis, process redesign, change transformation, AI governance, plus agents, MCP and API integrations for your systems."
   path="/services/"
   breadcrumbs={crumbs}
   jsonLd={serviceLd}
@@ -42,7 +42,7 @@ const serviceLd = [
   <PageHero label="Services" crumbs={crumbs}>
     <h1>Everything you need to take your business <em>through AI adoption</em></h1>
     <p class="lede">
-      Five workstreams: four that change how your business works with AI, and one that builds the tools. Take one, or run
+      Six workstreams: five that change how your business works with AI, and one that builds the tools. Take one, or run
       them together as a programme.
     </p>
     <div class="partner">
@@ -58,6 +58,9 @@ const serviceLd = [
 
   {
     SERVICE_STEPS.map((s) => (
+      <>
+      {/* Old links used /services/#adoption; keep that hash landing on Change transformation. */}
+      {s.anchor === 'change' && <div id="adoption" class="anchor-alias" aria-hidden="true" />}
       <section id={s.anchor} class="section svc" aria-labelledby={`${s.anchor}-h`}>
         <div class="wrap svc-grid">
           <div>
@@ -67,6 +70,30 @@ const serviceLd = [
             <p class="outcome">
               <span>Outcome</span> {s.outcome}
             </p>
+            {s.audience && (
+              <p class="outcome">
+                <span>Who it's for</span> {s.audience}
+              </p>
+            )}
+            {s.start && s.start.length > 0 && (
+              <p class="outcome start">
+                <span>Start here</span>
+                {s.start.map((l, i) => (
+                  <>
+                    {i > 0 && ' '}
+                    {l.href === COMPANY.calendly ? (
+                      <a href={l.href} target="_blank" rel="noopener" data-loc="services-start">
+                        {l.label}
+                        <span class="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    ) : (
+                      <a href={l.href}>{l.label}</a>
+                    )}
+                    {l.after}
+                  </>
+                ))}
+              </p>
+            )}
           </div>
           <div class="card">
             <h3 class="svc-list-h">What you get</h3>
@@ -98,6 +125,7 @@ const serviceLd = [
           </div>
         )}
       </section>
+      </>
     ))
   }
 
@@ -143,17 +171,22 @@ const serviceLd = [
     align-items: center;
     min-height: 40px;
     padding: 0 14px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--border);
     border-radius: var(--radius-pill);
-    color: var(--paper);
+    color: var(--text);
     text-decoration: none;
     font-size: 0.9rem;
   }
   .jump a:hover {
-    border-color: var(--lime);
+    border-color: var(--accent-border);
+  }
+  .anchor-alias {
+    position: relative;
+    height: 0;
+    overflow: hidden;
   }
   .svc {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--hairline);
   }
   .svc-grid {
     display: grid;
@@ -166,7 +199,7 @@ const serviceLd = [
     }
   }
   .outcome {
-    color: var(--mute-strong);
+    color: var(--text-muted-strong);
   }
   .outcome span,
   .proof-label {
@@ -174,7 +207,7 @@ const serviceLd = [
     font-size: 0.74rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--ember);
+    color: var(--ember-text);
     margin-right: 0.5em;
   }
   .svc-list-h {
@@ -188,7 +221,7 @@ const serviceLd = [
     margin-bottom: 0.6em;
   }
   .svc-list li::marker {
-    color: var(--lime);
+    color: var(--lime-text);
   }
   .build {
     margin-top: 40px;
@@ -217,7 +250,7 @@ const serviceLd = [
     font-size: 0.95rem;
     margin: 0;
     padding-top: 14px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--hairline);
   }
   .concierge {
     display: grid;

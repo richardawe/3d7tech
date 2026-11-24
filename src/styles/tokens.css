@@ -1,16 +1,11 @@
+/* Brand constants: these never change with the theme. Lime, ember and sky are fills only
+   (buttons, bars, marks, underlines); use the semantic text tokens below for text. */
 :root {
-  --ink: #0B0E13;
-  --ink2: #141922;
-  --ink3: #1E2530;
-  --line: #2A3240;
-  --paper: #F3EFE6;
-  --mute: #8B93A1;
-  --lime: #C8F04A;
-  --ember: #FF6A3D;
-  --sky: #7FB8FF;
-
-  /* Slightly lighter mute for small text, keeps AA on --ink2 */
-  --mute-strong: #A3AAB6;
+  --brand-ink: #0B0E13;
+  --brand-paper: #F3EFE6;
+  --brand-lime: #C8F04A;
+  --brand-ember: #FF6A3D;
+  --brand-sky: #7FB8FF;
 
   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --font-sans: 'Geist Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -21,4 +16,69 @@
   --nav-h: 72px;
   --wrap: 1180px;
   --gutter: clamp(16px, 4vw, 32px);
+}
+
+/* Dark semantic tokens. Also the fallback on :root, so the site looks as before if the
+   theme script does not run. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0B0E13;
+  --surface: #141922;
+  --surface-2: #1E2530;
+  --text: #F3EFE6;
+  --text-muted: #8B93A1;
+  --text-muted-strong: #A3AAB6;
+  --border: #2A3240;
+  --hairline: #2A3240;
+  --accent-border: #C8F04A;
+  --accent: #C8F04A;
+  --accent-hover: #F3EFE6;
+  --accent-text: #0B0E13;
+  --accent-hover-text: #0B0E13;
+  --focus: #C8F04A;
+  --lime-text: #C8F04A;
+  --link: #7FB8FF;
+  --ember-text: #FF6A3D;
+  --error: #FFB199;
+  --nav-bg: rgba(11, 14, 19, 0.78);
+  --mbar-bg: rgba(11, 14, 19, 0.92);
+  --shadow: rgba(0, 0, 0, 0.45);
+  --grid-line: rgba(243, 239, 230, 0.045);
+  --glow-lime: rgba(200, 240, 74, 0.14);
+  --glow-ember: rgba(255, 106, 61, 0.12);
+  --logo-tile: transparent;
+  --logo-well: #F3EFE6;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #F3EFE6;
+  --surface: #FFFCF6;
+  --surface-2: #E8E3D6;
+  --text: #0B0E13;
+  --text-muted: #5A6270;
+  --text-muted-strong: #4F5663;
+  /* Interactive controls: meets 3:1 on bg, surface and surface-2 */
+  --border: #84806F;
+  /* Decorative card and section hairlines only */
+  --hairline: #D3CDBE;
+  --accent-border: #4A5C0C;
+  --accent: #C8F04A;
+  --accent-hover: #0B0E13;
+  --accent-text: #0B0E13;
+  --accent-hover-text: #F3EFE6;
+  --focus: #0B0E13;
+  --lime-text: #4A5C0C;
+  --link: #1A5AA8;
+  --ember-text: #B83D18;
+  --error: #B33A1C;
+  --nav-bg: rgba(243, 239, 230, 0.88);
+  --mbar-bg: rgba(243, 239, 230, 0.95);
+  --shadow: rgba(11, 14, 19, 0.12);
+  --grid-line: rgba(11, 14, 19, 0.07);
+  --glow-lime: rgba(200, 240, 74, 0.22);
+  --glow-ember: rgba(255, 106, 61, 0.1);
+  --logo-tile: transparent;
+  --logo-well: #F3EFE6;
 }

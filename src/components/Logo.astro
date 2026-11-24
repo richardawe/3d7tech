@@ -3,31 +3,46 @@ interface Props {
   size?: 'nav' | 'footer';
 }
 const { size = 'nav' } = Astro.props;
+// Both lockups are in the DOM; CSS on html[data-theme] picks one, so there is no flash.
+// Dark is the default (and the fallback if the theme script does not run).
+// The parent link carries aria-label="3D7 Technologies home", so both images are decorative.
 ---
 
 <span class:list={['logo', `logo--${size}`]}>
-  <img src="/images/logo/logo-small.png" alt="3D7 Technologies" width="180" height="141" />
+  <img class="logo-img logo-img--dark" src="/images/logo/logo-dark.svg" alt="" width="190" height="88" />
+  <img class="logo-img logo-img--light" src="/images/logo/logo-light.svg" alt="" width="190" height="88" />
 </span>
 
 <style>
-  /* The logo has dark lettering, so it sits on a paper tile against the ink background. */
   .logo {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    background: var(--paper);
-    border-radius: 12px;
-    padding: 4px 8px;
     line-height: 0;
   }
   .logo img {
     width: auto;
+  }
+  .logo-img--light {
+    display: none;
+  }
+  .logo-img--dark {
     display: block;
+  }
+  :global(html[data-theme='light']) .logo-img--light {
+    display: block;
+  }
+  :global(html[data-theme='light']) .logo-img--dark {
+    display: none;
   }
   .logo--nav img {
     height: 36px;
   }
   .logo--footer img {
     height: 48px;
+  }
+  @media (max-width: 420px) {
+    .logo--nav img {
+      height: 32px;
+    }
   }
 </style>

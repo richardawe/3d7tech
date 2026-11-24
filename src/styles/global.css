@@ -25,10 +25,14 @@ html {
   }
 }
 
+html {
+  background: var(--bg);
+}
+
 body {
   margin: 0;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: 1.0625rem;
   line-height: 1.6;
@@ -56,7 +60,7 @@ h3 {
 h1 em,
 h2 em,
 h3 em {
-  color: var(--lime);
+  color: var(--lime-text);
   font-style: italic;
 }
 
@@ -83,23 +87,23 @@ p {
 }
 
 a {
-  color: var(--sky);
+  color: var(--link);
   text-underline-offset: 3px;
 }
 
 a:hover {
-  color: var(--paper);
+  color: var(--text);
 }
 
 :focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
 ::selection {
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .wrap {
@@ -129,7 +133,7 @@ a:hover {
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--lime);
+  color: var(--lime-text);
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
@@ -145,13 +149,13 @@ a:hover {
 
 .lede {
   font-size: clamp(1.1rem, 1.6vw, 1.3rem);
-  color: var(--paper);
+  color: var(--text);
   opacity: 0.86;
   max-width: 680px;
 }
 
 .muted {
-  color: var(--mute);
+  color: var(--text-muted);
 }
 
 .small {
@@ -178,24 +182,24 @@ a:hover {
 }
 
 .btn--primary {
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .btn--primary:hover {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--accent-hover);
+  color: var(--accent-hover-text);
 }
 
 .btn--ghost {
   background: transparent;
-  color: var(--paper);
-  border-color: var(--line);
+  color: var(--text);
+  border-color: var(--border);
 }
 
 .btn--ghost:hover {
-  border-color: var(--paper);
-  color: var(--paper);
+  border-color: var(--text);
+  color: var(--text);
 }
 
 .btn[disabled],
@@ -215,15 +219,15 @@ a:hover {
 }
 
 .text-link {
-  color: var(--paper);
+  color: var(--text);
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: var(--lime);
+  text-decoration-color: var(--accent-border);
   text-underline-offset: 5px;
 }
 
 .text-link:hover {
-  color: var(--lime);
+  color: var(--lime-text);
 }
 
 .btn-row {
@@ -235,8 +239,8 @@ a:hover {
 
 /* Cards */
 .card {
-  background: var(--ink2);
-  border: 1px solid var(--line);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
   padding: clamp(22px, 3vw, 32px);
 }
@@ -276,8 +280,8 @@ a:hover {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(243, 239, 230, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(243, 239, 230, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%);
@@ -288,8 +292,8 @@ a:hover {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(600px 400px at 18% 20%, rgba(200, 240, 74, 0.14), transparent 70%),
-    radial-gradient(520px 380px at 85% 10%, rgba(255, 106, 61, 0.12), transparent 70%);
+    radial-gradient(600px 400px at 18% 20%, var(--glow-lime), transparent 70%),
+    radial-gradient(520px 380px at 85% 10%, var(--glow-ember), transparent 70%);
 }
 
 /* Forms */
@@ -307,7 +311,7 @@ a:hover {
 }
 
 .field .opt {
-  color: var(--mute);
+  color: var(--text-muted);
   font-weight: 400;
 }
 
@@ -320,12 +324,27 @@ a:hover {
   width: 100%;
   min-height: 48px;
   padding: 0.7rem 0.9rem;
-  background: var(--ink);
-  color: var(--paper);
-  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 12px;
   font: inherit;
   font-size: 1rem;
+}
+
+.field input::placeholder,
+.field textarea::placeholder,
+.input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.field input:-webkit-autofill,
+.field input:-webkit-autofill:hover,
+.field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+  caret-color: var(--text);
 }
 
 .field textarea {
@@ -336,9 +355,9 @@ a:hover {
 .field input:focus-visible,
 .field select:focus-visible,
 .field textarea:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
-  border-color: var(--lime);
+  border-color: var(--focus);
 }
 
 .check {
@@ -353,7 +372,7 @@ a:hover {
   width: 20px;
   height: 20px;
   margin-top: 2px;
-  accent-color: var(--lime);
+  accent-color: var(--accent);
   flex-shrink: 0;
 }
 
@@ -366,7 +385,7 @@ a:hover {
 }
 
 .form-error {
-  color: #FFB199;
+  color: var(--error);
   font-size: 0.92rem;
   margin: 0 0 12px;
 }
@@ -388,8 +407,8 @@ a:hover {
   left: 16px;
   top: -100px;
   z-index: 100;
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-text);
   padding: 10px 16px;
   border-radius: var(--radius-pill);
   font-weight: 600;
