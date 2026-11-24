@@ -1,0 +1,24 @@
+:root {
+  --ink: #0B0E13;
+  --ink2: #141922;
+  --ink3: #1E2530;
+  --line: #2A3240;
+  --paper: #F3EFE6;
+  --mute: #8B93A1;
+  --lime: #C8F04A;
+  --ember: #FF6A3D;
+  --sky: #7FB8FF;
+
+  /* Slightly lighter mute for small text, keeps AA on --ink2 */
+  --mute-strong: #A3AAB6;
+
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Geist Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 20px;
+  --radius-pill: 999px;
+  --nav-h: 72px;
+  --wrap: 1180px;
+  --gutter: clamp(16px, 4vw, 32px);
+}

@@ -1,0 +1,78 @@
+---
+import { CLIENT_PROJECTS } from '../data/company';
+---
+
+<ul class="clients" role="list">
+  {
+    CLIENT_PROJECTS.map((c) => (
+      <li class="card client">
+        {c.logo && <img class="client-logo" src={c.logo} alt={`${c.name} logo`} width="56" height="56" loading="lazy" />}
+        <div>
+          <h3>
+            <a href={c.url} target="_blank" rel="noopener" data-product={c.name}>
+              {c.name}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </h3>
+          <p class="client-meta">
+            {c.sector && <span>{c.sector}</span>}
+            <span class="client-tag">Delivered by 3D7</span>
+          </p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .clients {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 720px) {
+    .clients {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .client {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .client-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: var(--paper);
+    object-fit: contain;
+  }
+  .client h3 {
+    margin: 0 0 6px;
+  }
+  .client h3 a {
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .client h3 a:hover {
+    color: var(--lime);
+    text-decoration: underline;
+  }
+  .client-meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 0.9rem;
+    color: var(--mute);
+  }
+  .client-tag {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--lime);
+  }
+</style>

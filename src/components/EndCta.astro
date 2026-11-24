@@ -1,0 +1,48 @@
+---
+import { COMPANY } from '../data/company';
+
+interface Props {
+  heading?: string;
+  text?: string;
+  bookLabel?: string;
+}
+const {
+  heading = 'Talk to us about your <em>AI programme</em>.',
+  text = 'Book a 30-minute call to talk through where you are and what to do first, or take the readiness check to see where you stand.',
+  bookLabel = 'Book a 30-minute call',
+} = Astro.props;
+---
+
+<section class="section endcta" aria-labelledby="endcta-h">
+  <div class="wrap">
+    <div class="endcta-card">
+      <div class="bg-glow" aria-hidden="true"></div>
+      <div class="endcta-inner">
+        <h2 id="endcta-h" set:html={heading} />
+        <p class="lede">{text}</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="end-cta">{bookLabel}</a>
+          <a class="btn btn--ghost" href="/readiness-check/">Take the readiness check</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .endcta-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink2);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    padding: clamp(32px, 6vw, 72px);
+  }
+  .endcta-inner {
+    position: relative;
+    max-width: 760px;
+  }
+  .endcta-inner .lede {
+    margin-bottom: 28px;
+  }
+</style>

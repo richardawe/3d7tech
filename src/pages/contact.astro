@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactForm from '../islands/ContactForm';
+import EndCta from '../components/EndCta.astro';
+import { COMPANY, CONTACT_TOPICS } from '../data/company';
+
+const crumbs = [{ name: 'Contact', path: '/contact/' }];
+---
+
+<Base
+  title="Contact 3D7 Technologies | Book a call or send a message"
+  description="Contact 3D7 Technologies about AI strategy, change and adoption, governance or building an agent. Book a call, message us on WhatsApp, email us or use the form."
+  path="/contact/"
+  breadcrumbs={crumbs}
+>
+  <PageHero label="Contact" crumbs={crumbs}>
+    <h1>Talk to us about your <em>AI programme</em></h1>
+    <p class="lede">
+      Send a message and we will reply by email, or pick the route that suits you best: a call, WhatsApp or email.
+    </p>
+  </PageHero>
+
+  <section class="section section--tight">
+    <div class="wrap contact-grid">
+      <div>
+        <ContactForm client:load topics={CONTACT_TOPICS} />
+        <noscript>
+          <p class="card">
+            The form needs JavaScript. Email us at <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> instead.
+          </p>
+        </noscript>
+      </div>
+      <aside class="routes" aria-label="Other ways to reach us">
+        <div class="card">
+          <h2 class="route-h">Book a call</h2>
+          <p>Pick a time for a 30-minute call about where you are with AI and what to do first.</p>
+          <a class="btn btn--primary" href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="contact">Book a call</a>
+        </div>
+        <div class="card">
+          <h2 class="route-h">WhatsApp</h2>
+          <p>Send us a message on WhatsApp.</p>
+          <a class="btn btn--ghost" href={COMPANY.whatsapp} target="_blank" rel="noopener" data-loc="contact">Message us on WhatsApp</a>
+        </div>
+        <div class="card">
+          <h2 class="route-h">Email</h2>
+          <p><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></p>
+          <p class="muted small">{COMPANY.location}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <EndCta
+    heading="Not ready to talk <em>yet</em>?"
+    text="Take the free readiness check to see where your business stands on AI, or book a call whenever you are ready."
+  />
+</Base>
+
+<style>
+  .contact-grid {
+    display: grid;
+    gap: 24px;
+  }
+  @media (min-width: 960px) {
+    .contact-grid {
+      grid-template-columns: 1.6fr 1fr;
+      align-items: start;
+    }
+  }
+  .routes {
+    display: grid;
+    gap: 16px;
+  }
+  .route-h {
+    font-size: 1.6rem;
+  }
+  .routes p:last-child {
+    margin-bottom: 0;
+  }
+</style>

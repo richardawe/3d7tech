@@ -1,0 +1,33 @@
+---
+interface Props {
+  size?: 'nav' | 'footer';
+}
+const { size = 'nav' } = Astro.props;
+---
+
+<span class:list={['logo', `logo--${size}`]}>
+  <img src="/images/logo/logo-small.png" alt="3D7 Technologies" width="180" height="141" />
+</span>
+
+<style>
+  /* The logo has dark lettering, so it sits on a paper tile against the ink background. */
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper);
+    border-radius: 12px;
+    padding: 4px 8px;
+    line-height: 0;
+  }
+  .logo img {
+    width: auto;
+    display: block;
+  }
+  .logo--nav img {
+    height: 36px;
+  }
+  .logo--footer img {
+    height: 48px;
+  }
+</style>

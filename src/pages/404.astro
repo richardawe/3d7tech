@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import EndCta from '../components/EndCta.astro';
+---
+
+<Base
+  title="Page not found | 3D7 Technologies"
+  description="We could not find that page. It may have moved when we rebuilt the site. Try our services, free AI tools or contact page, or go back to the home page."
+  path="/404/"
+  noindex
+>
+  <section class="section nf">
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="wrap nf-inner">
+      <p class="label">Error 404</p>
+      <h1>We could not find <em>that page</em></h1>
+      <p class="lede">It may have moved when we rebuilt the site. These pages are a good place to start.</p>
+      <ul class="nf-links">
+        <li><a class="btn btn--primary" href="/">Home</a></li>
+        <li><a class="btn btn--ghost" href="/services/">Services</a></li>
+        <li><a class="btn btn--ghost" href="/readiness-check/">Readiness check</a></li>
+        <li><a class="btn btn--ghost" href="/ai-plan/">AI plan</a></li>
+        <li><a class="btn btn--ghost" href="/contact/">Contact</a></li>
+      </ul>
+    </div>
+  </section>
+  <EndCta />
+</Base>
+
+<style>
+  .nf {
+    overflow: hidden;
+  }
+  .nf-inner {
+    position: relative;
+  }
+  .nf-links {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

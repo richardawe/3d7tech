@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import EndCta from '../../components/EndCta.astro';
+import { COMPANY, SITE_URL } from '../../data/company';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('news');
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const path = `/news/${post.id}/`;
+const crumbs = [
+  { name: 'News', path: '/news/' },
+  { name: post.data.title, path },
+];
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  author: { '@type': 'Organization', name: COMPANY.legalName },
+  publisher: { '@id': `${SITE_URL}/#organization` },
+  mainEntityOfPage: `${SITE_URL}${path}`,
+};
+const fmt = post.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+// Keep the meta description within 150-160 characters.
+const description =
+  post.data.description.length >= 150
+    ? post.data.description.slice(0, 160)
+    : `${post.data.description} News from 3D7 Technologies.`.slice(0, 160);
+---
+
+<Base title={`${post.data.title} | 3D7 News`} description={description} path={path} breadcrumbs={crumbs} jsonLd={[articleLd]} ogType="article">
+  <PageHero label="From 3D7" crumbs={crumbs}>
+    <h1>{post.data.title}</h1>
+    <p class="muted"><time datetime={post.data.pubDate.toISOString()}>{fmt}</time></p>
+  </PageHero>
+  <section class="section section--tight">
+    <article class="wrap prose">
+      <Content />
+    </article>
+  </section>
+  <EndCta />
+</Base>

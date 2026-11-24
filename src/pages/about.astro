@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import OpenAIPartner from '../components/OpenAIPartner.astro';
+import EndCta from '../components/EndCta.astro';
+import { COMPANY, FOUNDER, PRODUCTS, SITE_URL } from '../data/company';
+
+const crumbs = [{ name: 'About', path: '/about/' }];
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: FOUNDER.name,
+  jobTitle: FOUNDER.role,
+  worksFor: { '@id': `${SITE_URL}/#organization` },
+  image: `${SITE_URL}/images/aboutUs/richardAwe1.png`,
+};
+---
+
+<Base
+  title="About 3D7 Technologies and founder Richard Awe | 3D7"
+  description="3D7 Technologies is an AI transformation company in Manchester, founded by AI architect Richard Awe. We advise on AI adoption and run eight products of our own."
+  path="/about/"
+  breadcrumbs={crumbs}
+  jsonLd={[personLd]}
+>
+  <PageHero label="About" crumbs={crumbs}>
+    <h1>Advice on AI adoption from people who <em>build with it</em></h1>
+    <p class="lede">
+      3D7 Technologies helps leaders take their business through AI adoption: the plan, the redesigned work, the training
+      and the tools. {COMPANY.reach}.
+    </p>
+  </PageHero>
+
+  <section class="section" aria-labelledby="founder-h">
+    <div class="wrap founder">
+      <img
+        src="/images/aboutUs/richardAwe1.png"
+        alt="Richard Awe, founder of 3D7 Technologies"
+        width="400"
+        height="500"
+        loading="lazy"
+        class="founder-img"
+      />
+      <div>
+        <p class="label">Founder</p>
+        <h2 id="founder-h">{FOUNDER.name}</h2>
+        <p class="founder-role">{FOUNDER.role}</p>
+        {FOUNDER.bio.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="company-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">The company</p>
+        <h2 id="company-h">We run {PRODUCTS.length} products of <em>our own</em></h2>
+        <p class="lede">
+          {PRODUCTS.map((p) => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Running them keeps our advice grounded in
+          what it takes to build, ship and support AI software.
+        </p>
+        <p><a class="text-link" href="/work/">See our products and client projects</a></p>
+      </div>
+      <OpenAIPartner variant="inline" />
+    </div>
+  </section>
+
+  <EndCta />
+</Base>
+
+<style>
+  .founder {
+    display: grid;
+    gap: 32px;
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .founder {
+      grid-template-columns: 340px 1fr;
+      gap: 56px;
+    }
+  }
+  .founder-img {
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--line);
+    background: var(--ink2);
+  }
+  .founder-role {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sky);
+  }
+  .founder p:not(.label):not(.founder-role) {
+    max-width: 640px;
+  }
+</style>

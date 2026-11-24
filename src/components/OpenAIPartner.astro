@@ -1,0 +1,67 @@
+---
+import { OPENAI_PARTNER } from '../config/partners';
+
+interface Props {
+  variant: 'strip' | 'inline' | 'footer';
+}
+const { variant } = Astro.props;
+const p = OPENAI_PARTNER;
+// The badge is never shown larger than the 3D7 logo (36px tall in the nav).
+const badgeHeight = variant === 'footer' ? 40 : 36;
+---
+
+{
+  p.enabled && (
+    <div class:list={['oai', `oai--${variant}`]}>
+      {p.badgeSrc && <img class="oai-badge" src={p.badgeSrc} alt={p.badgeAlt} height={badgeHeight} />}
+      {variant === 'inline' ? (
+        <p class="oai-text">
+          {p.sentence} <span class="oai-disclaimer">{p.disclaimer}</span>
+        </p>
+      ) : (
+        <span class="oai-text">{p.short}</span>
+      )}
+      {variant === 'footer' && <p class="oai-disclaimer oai-disclaimer--footer">{p.disclaimer}</p>}
+    </div>
+  )
+}
+
+<style>
+  .oai {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .oai-badge {
+    width: auto;
+    max-height: 40px;
+  }
+  .oai--inline {
+    background: var(--ink2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    padding: 18px 22px;
+    max-width: 760px;
+  }
+  .oai--inline .oai-text {
+    margin: 0;
+    font-size: 0.98rem;
+  }
+  .oai-disclaimer {
+    color: var(--mute);
+    font-size: 0.85rem;
+  }
+  .oai--footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .oai--footer .oai-text {
+    font-size: 0.92rem;
+  }
+  .oai-disclaimer--footer {
+    margin: 0;
+    font-size: 0.8rem;
+  }
+</style>

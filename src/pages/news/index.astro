@@ -1,0 +1,140 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import EndCta from '../../components/EndCta.astro';
+import news from '../../data/news.json';
+
+const crumbs = [{ name: 'News', path: '/news/' }];
+const posts = (await getCollection('news')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const items = (news.items || []) as { title: string; link: string; source: string; ts: string }[];
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Base
+  title="News: AI adoption in UK business, and updates from 3D7"
+  description="Recent headlines on AI adoption in UK business, gathered from Google News when the site is built, plus updates from 3D7 Technologies on our tools and services."
+  path="/news/"
+  breadcrumbs={crumbs}
+>
+  <PageHero label="News" crumbs={crumbs}>
+    <h1>News on <em>AI adoption</em> in business</h1>
+    <p class="lede">Updates from 3D7, and recent headlines from other publishers on AI in UK business.</p>
+  </PageHero>
+
+  {
+    posts.length > 0 && (
+      <section class="section section--tight" aria-labelledby="from-h">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="label">From 3D7</p>
+            <h2 id="from-h">Updates from us</h2>
+            <p><a href="/rss.xml">Subscribe with RSS</a></p>
+          </div>
+          <ul class="posts" role="list">
+            {posts.map((p) => (
+              <li class="card">
+                <p class="date">
+                  <time datetime={p.data.pubDate.toISOString()}>{fmt(p.data.pubDate)}</time>
+                </p>
+                <h3>
+                  <a href={`/news/${p.id}/`}>{p.data.title}</a>
+                </h3>
+                <p>{p.data.description}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section section--tight" aria-labelledby="headlines-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">Headlines</p>
+        <h2 id="headlines-h">AI in UK business</h2>
+        <p class="muted small">
+          Links to other publishers, gathered from Google News when this site was last built. 3D7 is not responsible for
+          their content.
+        </p>
+      </div>
+      {
+        items.length > 0 ? (
+          <ul class="headlines" role="list">
+            {items.map((i) => (
+              <li>
+                <a href={i.link} target="_blank" rel="noopener nofollow">
+                  {i.title}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+                <p class="meta">
+                  {i.source}
+                  {i.source && ' | '}
+                  <time datetime={i.ts}>{fmt(new Date(i.ts))}</time>
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="muted">No headlines right now. Check back soon.</p>
+        )
+      }
+    </div>
+  </section>
+
+  <EndCta />
+</Base>
+
+<style>
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .posts h3 a {
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .posts h3 a:hover {
+    color: var(--lime);
+    text-decoration: underline;
+  }
+  .posts p:last-child {
+    margin: 0;
+  }
+  .date,
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mute-strong);
+    margin: 0 0 8px;
+  }
+  .headlines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    max-width: 860px;
+  }
+  .headlines li {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .headlines a {
+    color: var(--paper);
+    font-size: 1.08rem;
+    text-decoration: none;
+  }
+  .headlines a:hover {
+    color: var(--lime);
+    text-decoration: underline;
+  }
+  .meta {
+    margin: 6px 0 0;
+  }
+</style>

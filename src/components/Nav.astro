@@ -1,0 +1,187 @@
+---
+import Logo from './Logo.astro';
+import { COMPANY } from '../data/company';
+
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+
+const links = [
+  { href: '/services/', label: 'Services' },
+  { href: '/work/', label: 'Work' },
+  { href: '/readiness-check/', label: 'Readiness check' },
+  { href: '/ai-plan/', label: 'AI plan' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+];
+---
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="nav-logo" aria-label="3D7 Technologies home">
+      <Logo size="nav" />
+    </a>
+    <nav aria-label="Main">
+      <ul class="nav-links" id="nav-links">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+        <li class="nav-cta-mobile">
+          <a class="btn btn--primary btn--block" href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="nav">
+            Book a call
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <a class="btn btn--primary btn--sm nav-cta" href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="nav">
+      Book a call
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+      <span class="nav-toggle-bars" aria-hidden="true"></span>
+      <span class="nav-toggle-label">Menu</span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+  const list = document.getElementById('nav-links');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    list?.classList.toggle('is-open', !open);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && list?.classList.contains('is-open')) {
+      list.classList.remove('is-open');
+      toggle?.setAttribute('aria-expanded', 'false');
+      toggle?.focus();
+    }
+  });
+</script>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--nav-h);
+    background: rgba(11, 14, 19, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .nav-logo {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  nav {
+    margin-left: auto;
+  }
+  .nav-links {
+    list-style: none;
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-links a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    color: var(--paper);
+    text-decoration: none;
+    font-size: 0.95rem;
+    border-radius: var(--radius-pill);
+  }
+  .nav-links a:not(.btn):hover,
+  .nav-links a[aria-current='page'] {
+    background: var(--ink3);
+  }
+  .nav-links a[aria-current='page'] {
+    color: var(--lime);
+  }
+  .nav-cta-mobile {
+    display: none;
+  }
+  .nav-toggle {
+    display: none;
+  }
+
+  @media (max-width: 1023px) {
+    .nav-cta {
+      display: none;
+    }
+    nav {
+      margin-left: 0;
+    }
+    .nav-toggle {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 16px;
+      background: transparent;
+      color: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-pill);
+      font: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .nav-toggle-bars,
+    .nav-toggle-bars::before {
+      display: block;
+      width: 16px;
+      height: 2px;
+      background: currentColor;
+      position: relative;
+    }
+    .nav-toggle-bars::before {
+      content: '';
+      position: absolute;
+      top: 5px;
+    }
+    .nav-toggle-bars {
+      transform: translateY(-3px);
+    }
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: var(--nav-h);
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      gap: 2px;
+      padding: 12px var(--gutter) 20px;
+      background: var(--ink);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-links.is-open {
+      display: flex;
+    }
+    .nav-links a:not(.btn) {
+      min-height: 48px;
+      font-size: 1.05rem;
+    }
+    .nav-cta-mobile {
+      display: block;
+      margin-top: 8px;
+    }
+  }
+</style>

@@ -1,0 +1,151 @@
+---
+import Logo from './Logo.astro';
+import OpenAIPartner from './OpenAIPartner.astro';
+import { COMPANY } from '../data/company';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" aria-label="3D7 Technologies home"><Logo size="footer" /></a>
+        <p class="muted small">
+          AI transformation and change management. We plan the adoption, redesign the work, train your people and build
+          the tools.
+        </p>
+        <p class="small">{COMPANY.location}</p>
+        <OpenAIPartner variant="footer" />
+      </div>
+
+      <div>
+        <h2 class="footer-h">Services</h2>
+        <ul>
+          <li><a href="/services/#strategy">Strategy and roadmap</a></li>
+          <li><a href="/services/#process">Process redesign</a></li>
+          <li><a href="/services/#adoption">People and adoption</a></li>
+          <li><a href="/services/#governance">Governance</a></li>
+          <li><a href="/services/#build">Build and integrate</a></li>
+          <li><a href="/ai-concierge/">AI Concierge</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-h">Company</h2>
+        <ul>
+          <li><a href="/work/">Work</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/news/">News</a></li>
+          <li><a href="/play/">Play</a></li>
+          <li><a href="/contact/">Contact</a></li>
+          <li><a href="/privacy/">Privacy policy</a></li>
+          <li><button type="button" class="linklike" data-cookie-settings>Cookie settings</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-h">Free tools</h2>
+        <ul>
+          <li><a href="/readiness-check/">Readiness check</a></li>
+          <li><a href="/ai-plan/">AI plan for your business</a></li>
+        </ul>
+        <h2 class="footer-h footer-h--gap">Talk to us</h2>
+        <ul>
+          <li><a href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="footer">Book a call</a></li>
+          <li><a href={COMPANY.whatsapp} target="_blank" rel="noopener" data-loc="footer">WhatsApp</a></li>
+          <li><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-base">
+      <p class="small muted">&copy; {year} {COMPANY.legalName}</p>
+      <ul class="socials">
+        <li><a href={COMPANY.socials.x} target="_blank" rel="noopener me">X</a></li>
+        <li><a href={COMPANY.socials.linkedin} target="_blank" rel="noopener me">LinkedIn</a></li>
+        <li><a href={COMPANY.socials.instagram} target="_blank" rel="noopener me">Instagram</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    background: var(--ink);
+    padding: 64px 0 32px;
+  }
+  .footer-grid {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 720px) {
+    .footer-grid {
+      grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+    }
+  }
+  .footer-brand p {
+    margin: 16px 0 0;
+    max-width: 340px;
+  }
+  .footer-brand :global(.oai) {
+    margin-top: 20px;
+    max-width: 360px;
+  }
+  .footer-h {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin: 0 0 14px;
+  }
+  .footer-h--gap {
+    margin-top: 28px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+  .footer a,
+  .linklike {
+    color: var(--paper);
+    text-decoration: none;
+    font-size: 0.95rem;
+    display: inline-block;
+    padding: 6px 0;
+  }
+  .footer a:hover,
+  .linklike:hover {
+    color: var(--lime);
+    text-decoration: underline;
+  }
+  .linklike {
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .footer-base {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .footer-base p {
+    margin: 0;
+  }
+  .socials {
+    display: flex;
+    gap: 20px;
+  }
+</style>

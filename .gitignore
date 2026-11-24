@@ -61,8 +61,13 @@ dist*.zip
 *.mov
 public/videos/*.mov
 
-# API data files (sensitive)
-api/data/
+# API data files (sensitive). Only the protective files are committed.
+api/data/*
+!api/data/.htaccess
+!api/data/index.html
+
+# Astro
+.astro/
 
 # API secrets (create from config.example.php on the server)
 api/config.php

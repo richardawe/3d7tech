@@ -11,14 +11,15 @@ error_reporting(0);
 ini_set('display_errors', 0);
 ini_set('log_errors', 1);
 
-// CORS headers
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization');
+require_once __DIR__ . '/../../lib/bootstrap.php';
 
-// Handle preflight
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
+// CORS: the chatbot is served only from https://3d7tech.com, so only that origin is allowed.
+// Preflight requests are answered with 204 by api_cors().
+$originOk = api_cors('POST, OPTIONS', 'Content-Type, Authorization');
+if (!$originOk) {
+    http_response_code(403);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => ['message' => 'Request not allowed.', 'type' => 'invalid_request_error']]);
     exit;
 }
 

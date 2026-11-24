@@ -1,0 +1,232 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import EndCta from '../components/EndCta.astro';
+import { COMPANY, SITE_URL } from '../data/company';
+
+const crumbs = [
+  { name: 'Services', path: '/services/' },
+  { name: 'AI Concierge', path: '/ai-concierge/' },
+];
+
+const services = [
+  {
+    title: 'Discovery and workflow mapping workshop',
+    text: 'An in-depth session, in person where possible or remote over screen share. We go through your daily and weekly routines, the tools you use (email, calendar, CRM, Notion or Airtable, Slack or Teams, Google Workspace or Microsoft 365), what slows you down, your goals and the measures you care about.',
+    output: 'A prioritised workflow map showing where automation will save you the most time, for example email triage, meeting preparation, research and follow-ups.',
+  },
+  {
+    title: 'Custom AI assistant design and build',
+    text: 'We design and build one or more AI assistants around your work, using current models from OpenAI, Anthropic and others, connected with orchestration tools such as Zapier, Make or n8n, or custom code where needed.',
+    list: [
+      'Email and messages: summarise inboxes, draft replies, sort by priority and flag actions.',
+      'Calendar and scheduling: book meetings, resolve clashes, protect focus time and prepare briefs before meetings.',
+      'Research: pull insights from the web and your tools, summarise reports and compile decision briefs.',
+      'Tasks and projects: create and update tasks in Todoist, Notion or Trello, and generate follow-ups.',
+      'Writing: draft emails, LinkedIn posts, reports and proposals in your own style.',
+      'Decision support: analyse data such as sales figures and set out options.',
+      'Personal routines: daily digests and reminders.',
+    ],
+    after: 'Every assistant is set up with your preferred tone, confidentiality rules and escalation paths, so complex items come to you for review.',
+  },
+  {
+    title: 'Secure integrations and data set-up',
+    text: 'We connect your data sources through OAuth and official APIs, with no scraping and no unnecessary storage. We follow UK GDPR practice: minimal data retention, role-based access and audit logs where the tools allow, and we test every flow end to end.',
+  },
+  {
+    title: 'Hands-on training',
+    text: 'A walkthrough where we show you how to use the set-up, teach you to make simple changes (updating prompts, adding triggers) and hand over a written operating manual, so you and your team can maintain and extend it yourselves.',
+  },
+  {
+    title: 'Testing, iteration and launch',
+    text: 'We test with real scenarios, running in shadow mode first if you prefer, make changes based on your feedback and hand over with monitoring in place for the first weeks of use.',
+  },
+  {
+    title: 'Optional ongoing support',
+    text: 'Regular updates as AI models change, performance monitoring, new assistants and integrations, prompt improvements and priority support.',
+  },
+];
+
+const steps = [
+  { title: 'First conversation', text: 'A short discovery call to confirm fit: your goals, current tools and scope.' },
+  { title: 'Proposal and agreement', text: 'A written scope for your set-up. Book a call to scope it.' },
+  { title: 'Kick-off and discovery', text: 'We hold the workshop and agree access to your tools, read-only where possible.' },
+  { title: 'Build', text: 'Architecture, prototype, then full build, with regular check-ins.' },
+  { title: 'Training and go-live', text: 'A final training session, then a support window for changes.' },
+  { title: 'Ongoing, if you choose', text: 'Optional support starts after launch and is agreed separately.' },
+];
+
+const serviceLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'AI Concierge',
+  description:
+    'A hands-on service where 3D7 designs, builds and deploys a personal AI assistant set-up for executives, founders and senior professionals.',
+  provider: { '@id': `${SITE_URL}/#organization` },
+  url: `${SITE_URL}/ai-concierge/`,
+};
+---
+
+<Base
+  title="AI Concierge: a personal AI assistant built for you | 3D7"
+  description="AI Concierge from 3D7: we map your working week, then design, build and connect a personal AI assistant set-up for your email, calendar, research and tasks."
+  path="/ai-concierge/"
+  breadcrumbs={crumbs}
+  jsonLd={[serviceLd]}
+>
+  <PageHero label="AI Concierge" crumbs={crumbs}>
+    <h1>A personal AI assistant set-up, <em>built around you</em></h1>
+    <p class="lede">
+      A hands-on service where our team designs, builds and deploys a personal AI assistant set-up for executives, founders
+      and senior professionals.
+    </p>
+    <p class="intro">
+      You get the benefit of current AI models, agents and automation tools without having to become an expert in them. We
+      build a secure, connected assistant that takes repetitive tasks off your hands, helps you prepare for decisions and
+      gives you back time each week.
+    </p>
+    <div class="btn-row">
+      <a class="btn btn--primary" href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="concierge-hero">Book a discovery call</a>
+    </div>
+  </PageHero>
+
+  <section class="section" aria-labelledby="core-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">What we do</p>
+        <h2 id="core-h">The service, step by step</h2>
+        <p class="lede">The initial set-up is the main piece of work. Ongoing support is optional.</p>
+      </div>
+      <ol class="cards">
+        {
+          services.map((s, i) => (
+            <li class="card">
+              <p class="num">{String(i + 1).padStart(2, '0')}</p>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              {s.list && (
+                <ul>
+                  {s.list.map((l) => (
+                    <li>{l}</li>
+                  ))}
+                </ul>
+              )}
+              {s.after && <p>{s.after}</p>}
+              {s.output && (
+                <p class="output">
+                  <span>Output</span> {s.output}
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="deliver-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">How it runs</p>
+        <h2 id="deliver-h">How we deliver it</h2>
+      </div>
+      <ol class="timeline">
+        {
+          steps.map((s, i) => (
+            <li>
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="note">
+        We take on a small number of AI Concierge clients at a time, so each set-up gets our full attention.
+      </p>
+    </div>
+  </section>
+
+  <EndCta
+    heading="See if AI Concierge <em>fits you</em>"
+    text="Book a discovery call to talk through your goals and your tools, and we will tell you whether this service is the right fit."
+    bookLabel="Book a discovery call"
+  />
+</Base>
+
+<style>
+  .intro {
+    max-width: 720px;
+    opacity: 0.86;
+    margin-bottom: 28px;
+  }
+  .cards {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 900px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .num {
+    font-family: var(--font-mono);
+    color: var(--lime);
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+  }
+  .cards ul {
+    padding-left: 1.1em;
+    margin: 0 0 1em;
+  }
+  .cards li li {
+    margin-bottom: 0.4em;
+  }
+  .cards li li::marker {
+    color: var(--lime);
+  }
+  .output {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    margin: 0;
+  }
+  .output span {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-right: 0.5em;
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .timeline h3 {
+    font-size: 1.4rem;
+    margin-bottom: 0.25em;
+  }
+  .timeline p {
+    margin: 0;
+    opacity: 0.88;
+  }
+  .note {
+    margin-top: 28px;
+    max-width: 720px;
+    color: var(--mute-strong);
+  }
+</style>

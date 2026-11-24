@@ -1,0 +1,237 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import MobileBar from '../components/MobileBar.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import Chatbot from '../islands/Chatbot';
+import { COMPANY, SITE_URL, chatSystemPrompt } from '../data/company';
+
+export interface Crumb {
+  name: string;
+  path: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  breadcrumbs?: Crumb[];
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+  ogType?: string;
+}
+
+const { title, description, path, breadcrumbs = [], jsonLd = [], noindex = false, ogType = 'website' } = Astro.props;
+
+const canonical = new URL(path, SITE_URL).href;
+const ogImage = `${SITE_URL}/og/default.png`;
+const chatEnabled = (import.meta.env.PUBLIC_CHAT_ENABLED ?? 'true') !== 'false';
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${SITE_URL}/#organization`,
+  name: COMPANY.legalName,
+  url: COMPANY.url,
+  logo: COMPANY.logo,
+  email: COMPANY.email,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Manchester',
+    addressCountry: 'GB',
+  },
+  sameAs: [COMPANY.socials.x, COMPANY.socials.linkedin, COMPANY.socials.instagram],
+};
+
+const breadcrumbLd =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [{ name: 'Home', path: '/' }, ...breadcrumbs].map((c, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: c.name,
+          item: new URL(c.path, SITE_URL).href,
+        })),
+      }
+    : null;
+
+const allLd = [organization, ...(breadcrumbLd ? [breadcrumbLd] : []), ...jsonLd];
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#0B0E13" />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicons/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/favicons/apple-icon-180x180.png" />
+    <link rel="alternate" type="application/rss+xml" title="From 3D7" href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={COMPANY.name} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="3D7 Technologies: AI transformation your team actually uses." />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={COMPANY.xHandle} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {allLd.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav path={path} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <MobileBar />
+    <ConsentBanner />
+    {chatEnabled && <Chatbot client:idle systemPrompt={chatSystemPrompt()} calendly={COMPANY.calendly} />}
+
+    <script>
+      import { CONSENT_KEY, hasConsent, track } from '../lib/analytics';
+      import { captureUtm } from '../lib/utm';
+
+      captureUtm();
+
+      const CLARITY_ID = import.meta.env.PUBLIC_CLARITY_ID;
+      const GA4_ID = import.meta.env.PUBLIC_GA4_ID;
+      const LINKEDIN_ID = import.meta.env.PUBLIC_LINKEDIN_PARTNER_ID;
+      const X_PIXEL_ID = import.meta.env.PUBLIC_X_PIXEL_ID;
+
+      let loaded = false;
+
+      function addScript(src: string) {
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = src;
+        document.head.appendChild(s);
+      }
+
+      function loadAnalytics() {
+        if (loaded || !hasConsent()) return;
+        loaded = true;
+
+        if (CLARITY_ID) {
+          const w = window as Window & { clarity?: ((...a: unknown[]) => void) & { q?: unknown[] } };
+          if (!w.clarity) {
+            const q: unknown[] = [];
+            const fn = (...a: unknown[]) => {
+              q.push(a);
+            };
+            (fn as typeof fn & { q: unknown[] }).q = q;
+            w.clarity = fn;
+          }
+          addScript(`https://www.clarity.ms/tag/${encodeURIComponent(CLARITY_ID)}`);
+        }
+
+        if (GA4_ID) {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () {
+            // gtag.js expects the arguments object itself
+            // eslint-disable-next-line prefer-rest-params
+            window.dataLayer!.push(arguments);
+          };
+          window.gtag('js', new Date());
+          window.gtag('config', GA4_ID, { anonymize_ip: true });
+          addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA4_ID)}`);
+        }
+
+        if (LINKEDIN_ID) {
+          window._linkedin_partner_id = LINKEDIN_ID;
+          window._linkedin_data_partner_ids = [LINKEDIN_ID];
+          const q: unknown[] = [];
+          const lintrk = (...a: unknown[]) => {
+            q.push(a);
+          };
+          (lintrk as typeof lintrk & { q: unknown[] }).q = q;
+          window.lintrk = lintrk;
+          addScript('https://snap.licdn.com/li.lms-analytics/insight.min.js');
+        }
+
+        if (X_PIXEL_ID) {
+          const queue: unknown[] = [];
+          const twq = (...a: unknown[]) => {
+            queue.push(a);
+          };
+          Object.assign(twq, { version: '1.1', queue });
+          window.twq = twq;
+          addScript('https://static.ads-twitter.com/uwt.js');
+          window.twq('config', X_PIXEL_ID);
+        }
+      }
+
+      loadAnalytics();
+      window.addEventListener('3d7:consent-accepted', loadAnalytics);
+
+      // Consent banner (ported from v2 js/consent.js)
+      const banner = document.getElementById('cookie');
+      const showBanner = () => {
+        if (banner) banner.hidden = false;
+      };
+      try {
+        if (localStorage.getItem(CONSENT_KEY) === null) showBanner();
+      } catch {
+        // storage blocked: keep analytics off and the banner hidden
+      }
+      document.getElementById('c-accept')?.addEventListener('click', () => {
+        try {
+          localStorage.setItem(CONSENT_KEY, '1');
+        } catch {
+          /* ignore */
+        }
+        if (banner) banner.hidden = true;
+        window.dispatchEvent(new Event('3d7:consent-accepted'));
+      });
+      document.getElementById('c-decline')?.addEventListener('click', () => {
+        try {
+          localStorage.setItem(CONSENT_KEY, '0');
+        } catch {
+          /* ignore */
+        }
+        if (banner) banner.hidden = true;
+      });
+      document.querySelectorAll('[data-cookie-settings]').forEach((el) =>
+        el.addEventListener('click', () => {
+          try {
+            localStorage.removeItem(CONSENT_KEY);
+          } catch {
+            /* ignore */
+          }
+          showBanner();
+          document.getElementById('c-accept')?.focus();
+        }),
+      );
+
+      // Click events for calls to action and outbound product links
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement | null)?.closest('a');
+        if (!a) return;
+        const href = a.getAttribute('href') || '';
+        if (href.includes('calendly.com')) track('book_call_click', { location: a.dataset.loc || 'page' });
+        else if (href.includes('wa.me')) track('whatsapp_click', { location: a.dataset.loc || 'page' });
+        if (a.dataset.product) track('outbound_product_click', { product: a.dataset.product });
+      });
+    </script>
+  </body>
+</html>

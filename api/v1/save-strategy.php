@@ -10,17 +10,11 @@ error_reporting(0);
 ini_set('display_errors', 0);
 ini_set('log_errors', 1);
 
-// CORS headers
-header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+require_once __DIR__ . '/../lib/bootstrap.php';
 
-// Handle preflight
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit;
-}
+// CORS: only the 3d7tech.com front end (preflight answered with 204 by api_cors)
+$originOk = api_cors('POST, OPTIONS', 'Content-Type');
+header('Content-Type: application/json; charset=utf-8');
 
 // Only allow POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -31,6 +25,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             'type' => 'invalid_request_error'
         ]
     ]);
+    exit;
+}
+
+if (!$originOk) {
+    http_response_code(403);
+    echo json_encode(['error' => ['message' => 'Request not allowed.', 'type' => 'invalid_request_error']]);
     exit;
 }
 
@@ -64,25 +64,24 @@ try {
         'targetMarket' => $targetMarket,
         'strategy' => $strategy,
         'timestamp' => $timestamp,
-        'ip' => $_SERVER['REMOTE_ADDR'] ?? 'unknown'
+        'ip' => api_ip_hash() // hashed, never the raw address
     ];
     
-    // Save to file (CSV format for easy viewing)
-    $csvFile = __DIR__ . '/../data/strategy-submissions.csv';
-    $csvDir = dirname($csvFile);
-    
-    // Create directory if it doesn't exist
-    if (!is_dir($csvDir)) {
-        mkdir($csvDir, 0755, true);
-    }
+    // Save to file (CSV format for easy viewing). LEADS_DIR if set, otherwise api/data/.
+    $dataDir = api_data_dir();
+    $csvFile = $dataDir . 'strategy-submissions.csv';
     
     // Check if file exists, if not create with headers
     $fileExists = file_exists($csvFile);
     $fp = fopen($csvFile, 'a');
+    if (!$fp) {
+        throw new Exception('Could not save submission');
+    }
+    flock($fp, LOCK_EX);
     
     if (!$fileExists) {
         // Write CSV headers
-        fputcsv($fp, ['Timestamp', 'Email', 'Business Name', 'Industry', 'Target Market', 'IP Address']);
+        fputcsv($fp, ['Timestamp', 'Email', 'Business Name', 'Industry', 'Target Market', 'IP hash']);
     }
     
     // Write data row
@@ -95,10 +94,11 @@ try {
         $data['ip']
     ]);
     
+    flock($fp, LOCK_UN);
     fclose($fp);
     
     // Also save full strategy to JSON file (optional, for detailed records)
-    $jsonFile = __DIR__ . '/../data/strategy-submissions.json';
+    $jsonFile = $dataDir . 'strategy-submissions.json';
     $submissions = [];
     
     if (file_exists($jsonFile)) {
@@ -113,7 +113,7 @@ try {
         $submissions = array_slice($submissions, -1000);
     }
     
-    file_put_contents($jsonFile, json_encode($submissions, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    file_put_contents($jsonFile, json_encode($submissions, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
     
     // Return success
     http_response_code(200);

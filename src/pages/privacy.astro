@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import EndCta from '../components/EndCta.astro';
+import { COMPANY } from '../data/company';
+
+const crumbs = [{ name: 'Privacy policy', path: '/privacy/' }];
+---
+
+<Base
+  title="Privacy policy | 3D7 Technologies"
+  description="How 3D7 Technologies collects and uses your data: lead forms, readiness check answers, UTM tags and analytics cookies with consent. Your rights under UK GDPR."
+  path="/privacy/"
+  breadcrumbs={crumbs}
+>
+  <PageHero label="Legal" crumbs={crumbs}>
+    <h1>Privacy policy</h1>
+    <p class="lede">Last updated: 24 November 2026</p>
+  </PageHero>
+
+  <section class="section section--tight">
+    <div class="wrap prose">
+      <h2>Who we are</h2>
+      <p>
+        The data controller for this website is {COMPANY.legalName}, based in Manchester, United Kingdom. For any question
+        about this policy or your data, email <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
+      </p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li>
+          <strong>Details you give us in our forms.</strong> On the contact form, the readiness check and the AI plan tool:
+          your name, email address, company, and where you choose to give them, your role, team size, topic and message.
+        </li>
+        <li>
+          <strong>Readiness check answers.</strong> Your answers to the ten questions and the scores calculated from them. If
+          you do not leave your details, your answers stay in your browser and are not sent to us.
+        </li>
+        <li>
+          <strong>AI plan tool inputs and results.</strong> The website address or description you enter, the business name,
+          industry, goal and notes, and the plan generated from them.
+        </li>
+        <li>
+          <strong>Campaign tags.</strong> If you arrive from a link with UTM tags (for example utm_source or utm_campaign),
+          we store them for your visit and send them with any form you submit, so we know which campaign brought you here.
+        </li>
+        <li>
+          <strong>Technical data.</strong> When you submit a form we record the time, your browser's user agent and a one-way
+          hash of your IP address, which we use to stop spam and abuse.
+        </li>
+        <li>
+          <strong>Chat messages.</strong> If you use the chat assistant, your messages are sent to our server to generate an
+          answer.
+        </li>
+      </ul>
+
+      <h2 id="cookies">Cookies and analytics</h2>
+      <p>
+        We use analytics only if you click Accept on the cookie banner. Until then no analytics scripts load. If you accept,
+        we may use Microsoft Clarity and Google Analytics to understand how visitors use the site, and to count events such
+        as form submissions and clicks on "Book a call". We store your choice in your browser under the key 3d7_consent.
+        You can change your mind at any time with the Cookie settings link in the footer.
+      </p>
+      <p>
+        The AI plan tool keeps your recent plans in your browser's local storage so you can reopen them. They are not sent
+        to us unless you submit the download form.
+      </p>
+
+      <h2>Why we use your data and our lawful basis</h2>
+      <ul>
+        <li>
+          <strong>To reply to your enquiry</strong> and send you the plan you asked for: legitimate interests in responding
+          to people who contact us.
+        </li>
+        <li>
+          <strong>To send you occasional updates from 3D7</strong>: your consent, given with the checkbox on the form. You can
+          unsubscribe at any time.
+        </li>
+        <li><strong>Analytics cookies</strong>: your consent, given on the cookie banner.</li>
+        <li>
+          <strong>To protect the site from spam and abuse</strong>: legitimate interests in keeping our forms and tools
+          working.
+        </li>
+      </ul>
+
+      <h2>Who processes your data for us</h2>
+      <p>We share data only with providers that help us run this site and reply to you:</p>
+      <ul>
+        <li>our website hosting provider, which stores form submissions on our server;</li>
+        <li>our email provider, which delivers notification and confirmation emails;</li>
+        <li>HubSpot, our customer relationship management system, if we have it switched on;</li>
+        <li>Microsoft Clarity and Google Analytics, only if you accept analytics cookies;</li>
+        <li>Calendly, if you book a call (Calendly's own privacy policy applies to the booking);</li>
+        <li>
+          OpenRouter, which sends the details you enter in the AI plan tool to an AI model to generate your plan.
+        </li>
+      </ul>
+      <p>
+        Some of these providers may process data outside the UK. Where they do, we rely on the safeguards UK GDPR allows,
+        such as the UK International Data Transfer Agreement or adequacy regulations.
+      </p>
+
+      <h2>How long we keep it</h2>
+      <p>
+        We keep lead and enquiry records for 24 months from your last contact with us, then delete them. If you unsubscribe
+        from updates, we keep a record of that so we do not contact you again.
+      </p>
+
+      <h2>Your rights</h2>
+      <p>Under UK GDPR you have the right to:</p>
+      <ul>
+        <li>ask for a copy of the data we hold about you;</li>
+        <li>ask us to correct or delete it;</li>
+        <li>object to or restrict how we use it;</li>
+        <li>ask us to transfer it to you or another organisation;</li>
+        <li>withdraw your consent at any time, without affecting what we did before you withdrew it.</li>
+      </ul>
+      <p>
+        To use any of these rights, email <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. If you are unhappy with how
+        we handle your data, you can complain to the Information Commissioner's Office (ICO) at <a
+          href="https://ico.org.uk/make-a-complaint/"
+          target="_blank"
+          rel="noopener">ico.org.uk</a
+        >.
+      </p>
+
+      <h2>Changes to this policy</h2>
+      <p>If we change how we use your data, we will update this page and the date at the top.</p>
+    </div>
+  </section>
+
+  <EndCta />
+</Base>
