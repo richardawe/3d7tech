@@ -1,0 +1,153 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import EndCta from '../components/EndCta.astro';
+import { SITE_URL } from '../data/company';
+
+const crumbs = [{ name: 'Play', path: '/play/' }];
+
+const modules = [
+  { title: 'Chat', text: 'Conversations with an AI model running on your own computer.' },
+  { title: 'Documents', text: 'Rich text editing, with AI help to summarise and rewrite.' },
+  { title: 'Tasks', text: 'Organise work on a kanban board.' },
+  { title: 'Calendar', text: 'Schedule events alongside your tasks and documents.' },
+];
+
+const features = [
+  { title: 'Offline first', text: 'Your data stays on your computer.' },
+  { title: 'AI built in', text: 'Chat, summarise, rewrite and draft content with a local model.' },
+  { title: 'Linked items', text: 'Connect related items across modules.' },
+  { title: 'Global search', text: 'Press Cmd+K to search across every module.' },
+  { title: 'Dark and light themes', text: 'Switch between them in settings.' },
+  { title: 'Data export', text: 'Back up your data and move it elsewhere.' },
+];
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Play',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'macOS',
+  publisher: { '@id': `${SITE_URL}/#organization` },
+  url: `${SITE_URL}/play/`,
+};
+---
+
+<Base
+  title="Play: an offline-first AI workspace for macOS | 3D7"
+  description="Play brings chat, documents, tasks and a calendar into one offline-first macOS app, with AI that runs locally through Ollama. Ask 3D7 for early access today."
+  path="/play/"
+  breadcrumbs={crumbs}
+  jsonLd={[appLd]}
+>
+  <PageHero label="Play" crumbs={crumbs}>
+    <div class="play-hero">
+      <img src="/images/play.png" alt="Play app icon" width="120" height="120" class="play-icon" />
+      <div>
+        <h1>Play: your work tools and a <em>local AI</em> in one app</h1>
+        <p class="lede">
+          Play brings chat, documents, tasks and a calendar together in one desktop app for macOS. It is offline first: your
+          data stays on your computer, and the AI features run locally.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/contact/?topic=play">Ask for early access</a>
+        </div>
+      </div>
+    </div>
+  </PageHero>
+
+  <section class="section section--tight" aria-labelledby="modules-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">Modules</p>
+        <h2 id="modules-h">What is inside</h2>
+      </div>
+      <div class="grid grid--4">
+        {
+          modules.map((m) => (
+            <div class="card">
+              <h3>{m.title}</h3>
+              <p>{m.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">Features</p>
+        <h2 id="features-h">How it works</h2>
+      </div>
+      <div class="grid grid--3">
+        {
+          features.map((f) => (
+            <div class="card">
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="ai-h">
+    <div class="wrap prose">
+      <p class="label">AI features</p>
+      <h2 id="ai-h">AI runs on your machine through Ollama</h2>
+      <p>
+        The AI features are optional. They use <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>, which
+        runs open models on your own computer. Install Ollama for macOS, then download the models in Terminal:
+      </p>
+      <pre><code>ollama pull llama3.2
+ollama pull nomic-embed-text
+ollama serve</code></pre>
+      <p>
+        Early access is by request while we prepare the public download. Tell us a little about how you would use Play and
+        we will be in touch.
+      </p>
+      <a class="btn btn--primary" href="/contact/?topic=play">Ask for early access</a>
+    </div>
+  </section>
+
+  <EndCta />
+</Base>
+
+<style>
+  .play-hero {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (min-width: 800px) {
+    .play-hero {
+      grid-template-columns: 120px 1fr;
+      gap: 40px;
+    }
+  }
+  .play-icon {
+    width: 96px;
+    height: 96px;
+    border-radius: 24px;
+    border: 1px solid var(--line);
+  }
+  @media (min-width: 800px) {
+    .play-icon {
+      width: 120px;
+      height: 120px;
+    }
+  }
+  pre {
+    background: var(--ink2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    margin: 0 0 1.2em;
+  }
+</style>

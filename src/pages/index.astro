@@ -1,0 +1,295 @@
+---
+import Base from '../layouts/Base.astro';
+import OpenAIPartner from '../components/OpenAIPartner.astro';
+import Products from '../components/Products.astro';
+import ClientProjects from '../components/ClientProjects.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Faq from '../components/Faq.astro';
+import EndCta from '../components/EndCta.astro';
+import { COMPANY, SERVICE_STEPS, FAQS, PRODUCTS } from '../data/company';
+import { faqLd } from '../lib/schema';
+
+const stalls = [
+  {
+    title: 'No clear plan or owner',
+    text: 'People try tools on their own, nobody decides what matters most, and the work never moves beyond trials.',
+  },
+  {
+    title: 'Processes built for the old way of working',
+    text: 'AI gets added to a workflow designed around manual steps, so the extra work cancels out the time saved.',
+  },
+  {
+    title: "Staff who don't trust or use the tools",
+    text: 'Without training in their own role, your team sees AI as a risk to their work and goes back to what they know.',
+  },
+  {
+    title: 'No rules on data and risk',
+    text: 'Nobody knows what can go into which tool, so people either avoid AI or use it in ways you cannot see.',
+  },
+];
+
+const websiteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: COMPANY.name,
+  url: COMPANY.url,
+  publisher: { '@id': 'https://3d7tech.com/#organization' },
+};
+---
+
+<Base
+  title="AI transformation and change management | 3D7 Technologies"
+  description="AI transformation your team actually uses. We plan AI adoption, redesign the work, train your staff and build the agents and integrations that make it stick."
+  path="/"
+  jsonLd={[websiteLd, faqLd(FAQS)]}
+>
+  <section class="hero">
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <p class="label">AI transformation and change management</p>
+      <h1>AI transformation your team <em>actually uses</em>.</h1>
+      <p class="lede">
+        We help you plan AI adoption, redesign the work around it and bring your staff with you, then we build the agents
+        and integrations that make it stick. We run eight AI products of our own, so our advice comes from shipping.
+      </p>
+      <div class="btn-row hero-ctas">
+        <a class="btn btn--primary" href="/readiness-check/">Take the free readiness check</a>
+        <a class="btn btn--ghost" href="/ai-plan/">Get a free AI plan for your business</a>
+        <a class="text-link" href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="hero">Book a call</a>
+      </div>
+      <ul class="trust" aria-label="About 3D7">
+        <li><OpenAIPartner variant="strip" /></li>
+        <li>{COMPANY.reach}</li>
+        <li>Products in production: <strong>{PRODUCTS.length}</strong></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="stalls-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">The problem</p>
+        <h2 id="stalls-h">Where AI adoption <em>stalls</em></h2>
+        <p class="lede">Buying the tools is the easy part. Adoption usually stalls in one of four places.</p>
+      </div>
+      <div class="grid grid--4">
+        {
+          stalls.map((s) => (
+            <article class="card stall">
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section programme" aria-labelledby="programme-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">The programme</p>
+        <h2 id="programme-h">How we take you <em>through it</em></h2>
+        <p class="lede">
+          Five workstreams, run in the order your business needs them. We usually start with strategy and governance, then
+          redesign one process at a time.
+        </p>
+      </div>
+      <ol class="steps">
+        {
+          SERVICE_STEPS.map((s) => (
+            <li class="step">
+              <span class="step-num" aria-hidden="true">
+                {s.num}
+              </span>
+              <div class="step-body">
+                <h3>{s.title}</h3>
+                <p>{s.summary}</p>
+                <p class="step-outcome">
+                  <span class="step-outcome-label">Outcome</span> {s.outcome}
+                </p>
+              </div>
+              <a class="btn btn--ghost btn--sm step-link" href={`/services/#${s.anchor}`}>
+                More on {s.title.toLowerCase()}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="tools-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">Free tools</p>
+        <h2 id="tools-h">Start with a <em>free</em> look at where you stand</h2>
+      </div>
+      <div class="grid grid--2">
+        <article class="card tool">
+          <p class="tool-meta">About 3 minutes. Instant result.</p>
+          <h3>AI transformation readiness check</h3>
+          <p>
+            Answer ten questions on strategy, data, people, process and governance. You get your score in each area and the
+            first action to take in your two weakest areas.
+          </p>
+          <a class="btn btn--primary" href="/readiness-check/">Take the readiness check</a>
+        </article>
+        <article class="card tool">
+          <p class="tool-meta">Enter your website. Get a plan.</p>
+          <h3>Free AI plan for your business</h3>
+          <p>
+            Give us your website address and we generate a workflow plan with a diagram showing where AI and automation can
+            take work off your team.
+          </p>
+          <a class="btn btn--primary" href="/ai-plan/">Get your AI plan</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="proof-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">Proof we build and ship</p>
+        <h2 id="proof-h">Eight products of <em>our own</em>, in production</h2>
+        <p class="lede">
+          We design, build and run these ourselves. They are where we test the agents, integrations and adoption methods we
+          bring to your business.
+        </p>
+      </div>
+      <Products />
+
+      <div class="clients-head">
+        <h3>Client projects we delivered</h3>
+      </div>
+      <ClientProjects />
+      <p class="more"><a class="text-link" href="/work/">See all our work</a></p>
+    </div>
+  </section>
+
+  <Testimonials />
+
+  <Faq items={FAQS} />
+
+  <EndCta heading="Book a 30-minute call about your <em>AI programme</em>." />
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(56px, 10vw, 128px) 0 clamp(56px, 8vw, 96px);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-inner {
+    position: relative;
+  }
+  .hero h1 {
+    max-width: 980px;
+    font-size: clamp(2.8rem, 7.6vw, 6rem);
+  }
+  .hero-ctas {
+    margin-top: 32px;
+  }
+  .trust {
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mute-strong);
+  }
+  .trust li {
+    display: flex;
+    align-items: center;
+  }
+  .trust strong {
+    color: var(--lime);
+    font-weight: 500;
+    margin-left: 0.4em;
+  }
+  .stall h3 {
+    font-size: 1.5rem;
+  }
+  .stall p {
+    margin: 0;
+    opacity: 0.86;
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 8px 20px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .step-num {
+    font-family: var(--font-mono);
+    color: var(--lime);
+    font-size: 0.95rem;
+    padding-top: 0.5em;
+  }
+  .step-body p {
+    margin: 0 0 0.5em;
+  }
+  .step-outcome {
+    color: var(--mute-strong);
+  }
+  .step-outcome-label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-right: 0.5em;
+  }
+  .step-link {
+    grid-column: 2;
+    justify-self: start;
+  }
+  @media (min-width: 900px) {
+    .step {
+      grid-template-columns: 80px 1fr auto;
+      align-items: start;
+    }
+    .step-link {
+      grid-column: 3;
+      align-self: center;
+    }
+  }
+  .tool {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .tool p:not(.tool-meta) {
+    opacity: 0.88;
+    flex: 1;
+  }
+  .tool-meta {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sky);
+  }
+  .clients-head {
+    margin: 56px 0 20px;
+  }
+  .more {
+    margin-top: 28px;
+  }
+</style>

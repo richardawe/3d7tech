@@ -1,0 +1,139 @@
+/**
+ * Shared jsPDF helpers. jsPDF is imported on demand so it never loads until someone downloads a plan.
+ */
+import type { jsPDF as JsPDF } from 'jspdf';
+
+export const CALENDLY = 'https://calendly.com/consult3d7tech/project-consultancy';
+
+const INK: [number, number, number] = [11, 14, 19];
+const PAPER: [number, number, number] = [243, 239, 230];
+const LIME: [number, number, number] = [200, 240, 74];
+const MUTE: [number, number, number] = [139, 147, 161];
+
+export interface PdfWriter {
+  doc: JsPDF;
+  heading: (text: string) => void;
+  sub: (text: string) => void;
+  para: (text: string, size?: number) => void;
+  bullet: (text: string) => void;
+  gap: (mm: number) => void;
+  link: (label: string, url: string) => void;
+  save: (filename: string) => void;
+}
+
+export async function createPdf(title: string, subtitle: string): Promise<PdfWriter> {
+  const { jsPDF } = await import('jspdf');
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 18;
+  const contentW = pageW - margin * 2;
+  let y = 0;
+
+  const paint = () => {
+    doc.setFillColor(...INK);
+    doc.rect(0, 0, pageW, pageH, 'F');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(...MUTE);
+    doc.text('3D7 Technologies Limited  |  3d7tech.com', margin, pageH - 10);
+  };
+  const ensure = (needed: number) => {
+    if (y + needed > pageH - 20) {
+      doc.addPage();
+      paint();
+      y = 22;
+    }
+  };
+
+  paint();
+  doc.setFillColor(...LIME);
+  doc.rect(0, 0, pageW, 3, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(...LIME);
+  doc.text('3D7 TECHNOLOGIES', margin, 16);
+  doc.setFontSize(22);
+  doc.setTextColor(...PAPER);
+  const titleLines = doc.splitTextToSize(title, contentW);
+  doc.text(titleLines, margin, 30);
+  y = 30 + titleLines.length * 9;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(...MUTE);
+  doc.text(subtitle, margin, y);
+  y += 10;
+
+  const writeLines = (lines: string[], lineH: number, x = margin) => {
+    for (const line of lines) {
+      ensure(lineH);
+      doc.text(line, x, y);
+      y += lineH;
+    }
+  };
+
+  return {
+    doc,
+    heading(text) {
+      ensure(16);
+      y += 3;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.setTextColor(...LIME);
+      writeLines(doc.splitTextToSize(text, contentW), 6.5);
+      y += 1;
+    },
+    sub(text) {
+      ensure(10);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(...PAPER);
+      writeLines(doc.splitTextToSize(text, contentW), 5.5);
+    },
+    para(text, size = 10.5) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(size);
+      doc.setTextColor(...PAPER);
+      writeLines(doc.splitTextToSize(text || '', contentW), size * 0.5);
+      y += 2;
+    },
+    bullet(text) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(...PAPER);
+      const lines = doc.splitTextToSize(text, contentW - 6);
+      ensure(6);
+      doc.setTextColor(...LIME);
+      doc.text('-', margin, y);
+      doc.setTextColor(...PAPER);
+      writeLines(lines, 5.3, margin + 6);
+      y += 1;
+    },
+    gap(mm) {
+      y += mm;
+    },
+    link(label, url) {
+      ensure(10);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(...LIME);
+      doc.textWithLink(label, margin, y, { url });
+      y += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(...MUTE);
+      doc.text(url, margin, y);
+      y += 6;
+    },
+    save(filename) {
+      doc.save(filename);
+    },
+  };
+}
+
+export function calendlyUrl(name?: string, email?: string): string {
+  const u = new URL(CALENDLY);
+  if (name) u.searchParams.set('name', name);
+  if (email) u.searchParams.set('email', email);
+  return u.toString();
+}

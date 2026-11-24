@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import EndCta from '../components/EndCta.astro';
+import ReadinessCheck from '../islands/ReadinessCheck';
+
+const crumbs = [{ name: 'Readiness check', path: '/readiness-check/' }];
+---
+
+<Base
+  title="Free AI transformation readiness check | 3D7 Technologies"
+  description="Take the free AI readiness check: 10 questions, about 3 minutes. See where you stand on strategy, data, people, process and governance, and what to do first."
+  path="/readiness-check/"
+  breadcrumbs={crumbs}
+>
+  <PageHero label="Free tool" crumbs={crumbs}>
+    <h1>Free AI transformation <em>readiness check</em></h1>
+    <p class="lede">10 questions, about 3 minutes. See where you stand and what to do first.</p>
+  </PageHero>
+
+  <section class="section section--tight">
+    <div class="wrap check-wrap">
+      <ReadinessCheck client:load />
+      <noscript>
+        <p class="card">The readiness check needs JavaScript. You can also book a call and we will go through it with you.</p>
+      </noscript>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">How it works</p>
+        <h2>What the check looks at</h2>
+      </div>
+      <div class="grid grid--3">
+        <div class="card">
+          <h3>Five areas</h3>
+          <p>Strategy, data, people and change, process and governance. Two questions on each.</p>
+        </div>
+        <div class="card">
+          <h3>Instant result</h3>
+          <p>Your overall band, a score for each area and the first action to take in your two weakest areas.</p>
+        </div>
+        <div class="card">
+          <h3>Full plan on request</h3>
+          <p>Leave your details to download a PDF with actions for every area and a suggested 90-day sequence.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <EndCta heading="Want to go through your result <em>with us</em>?" text="Book a 30-minute call and we will talk through your answers, your weakest areas and the first step that fits your business." />
+</Base>
+
+<style>
+  .check-wrap {
+    max-width: 880px;
+  }
+</style>

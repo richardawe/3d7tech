@@ -1,0 +1,235 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import OpenAIPartner from '../components/OpenAIPartner.astro';
+import EndCta from '../components/EndCta.astro';
+import { BUILD_SERVICES, COMPANY, SERVICE_STEPS, SITE_URL } from '../data/company';
+
+const crumbs = [{ name: 'Services', path: '/services/' }];
+
+const provider = { '@id': `${SITE_URL}/#organization` };
+const serviceLd = [
+  ...SERVICE_STEPS.map((s) => ({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: s.title,
+    description: `${s.summary} ${s.outcome}`,
+    serviceType: 'AI transformation consulting',
+    provider,
+    areaServed: ['GB', 'NG'],
+    url: `${SITE_URL}/services/#${s.anchor}`,
+  })),
+  ...BUILD_SERVICES.map((b) => ({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: b.title,
+    description: b.what,
+    serviceType: 'AI software development',
+    provider,
+    areaServed: ['GB', 'NG'],
+    url: `${SITE_URL}/services/#${b.id}`,
+  })),
+];
+---
+
+<Base
+  title="AI transformation services: strategy, adoption, build | 3D7"
+  description="AI strategy and roadmaps, process redesign, staff training and adoption, AI governance, plus agents, MCP and API integrations connected to your own systems."
+  path="/services/"
+  breadcrumbs={crumbs}
+  jsonLd={serviceLd}
+>
+  <PageHero label="Services" crumbs={crumbs}>
+    <h1>Everything you need to take your business <em>through AI adoption</em></h1>
+    <p class="lede">
+      Five workstreams: four that change how your business works with AI, and one that builds the tools. Take one, or run
+      them together as a programme.
+    </p>
+    <div class="partner">
+      <OpenAIPartner variant="inline" />
+    </div>
+  </PageHero>
+
+  <nav class="wrap jump" aria-label="On this page">
+    <ul>
+      {SERVICE_STEPS.map((s) => <li><a href={`#${s.anchor}`}>{s.num} {s.title}</a></li>)}
+    </ul>
+  </nav>
+
+  {
+    SERVICE_STEPS.map((s) => (
+      <section id={s.anchor} class="section svc" aria-labelledby={`${s.anchor}-h`}>
+        <div class="wrap svc-grid">
+          <div>
+            <p class="label">{s.num}</p>
+            <h2 id={`${s.anchor}-h`}>{s.title}</h2>
+            <p class="lede">{s.summary}</p>
+            <p class="outcome">
+              <span>Outcome</span> {s.outcome}
+            </p>
+          </div>
+          <div class="card">
+            <h3 class="svc-list-h">What you get</h3>
+            <ul class="svc-list">
+              {s.includes.map((i) => (
+                <li>{i}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {s.anchor === 'build' && (
+          <div class="wrap build">
+            <ul class="build-list" role="list">
+              {BUILD_SERVICES.map((b) => (
+                <li id={b.id} class="card build-item">
+                  <h3>{b.title}</h3>
+                  <p>{b.what}</p>
+                  <p class="proof">
+                    <span class="proof-label">Proof</span> {b.proof}{' '}
+                    <a href={b.proofUrl} target="_blank" rel="noopener" data-product={b.proofName}>
+                      Visit {b.proofName}
+                      <span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    ))
+  }
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="card concierge">
+        <div>
+          <p class="label">For leaders</p>
+          <h2>AI Concierge</h2>
+          <p>
+            A hands-on service where we design and build a personal AI assistant set-up around your own working week.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--ghost" href="/ai-concierge/">About AI Concierge</a>
+          <a class="text-link" href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="services-concierge">Book a call</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <EndCta />
+</Base>
+
+<style>
+  .partner {
+    margin-top: 28px;
+  }
+  .jump {
+    padding-top: 24px;
+    padding-bottom: 8px;
+  }
+  .jump ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    color: var(--paper);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .jump a:hover {
+    border-color: var(--lime);
+  }
+  .svc {
+    border-bottom: 1px solid var(--line);
+  }
+  .svc-grid {
+    display: grid;
+    gap: 32px;
+  }
+  @media (min-width: 900px) {
+    .svc-grid {
+      grid-template-columns: 1.1fr 1fr;
+      align-items: start;
+    }
+  }
+  .outcome {
+    color: var(--mute-strong);
+  }
+  .outcome span,
+  .proof-label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-right: 0.5em;
+  }
+  .svc-list-h {
+    font-size: 1.4rem;
+  }
+  .svc-list {
+    margin: 0;
+    padding-left: 1.1em;
+  }
+  .svc-list li {
+    margin-bottom: 0.6em;
+  }
+  .svc-list li::marker {
+    color: var(--lime);
+  }
+  .build {
+    margin-top: 40px;
+  }
+  .build-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 720px) {
+    .build-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .build-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .build-item p {
+    opacity: 0.9;
+  }
+  .proof {
+    font-size: 0.95rem;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .concierge {
+    display: grid;
+    gap: 20px;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .concierge {
+      grid-template-columns: 1.4fr auto;
+    }
+  }
+  .concierge p:last-child {
+    margin: 0;
+  }
+</style>

@@ -1,8 +1,12 @@
 <?php
 error_reporting(0);
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
+require_once __DIR__ . '/../lib/bootstrap.php';
+
+// Only the 3d7tech.com front end may call this from a browser.
+$originOk = api_cors('POST, OPTIONS', 'Content-Type');
 header('Content-Type: application/json');
 
 $configFile = __DIR__ . '/../config.php';
@@ -10,14 +14,15 @@ if (file_exists($configFile)) {
     require_once $configFile;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit;
-}
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['error' => 'Method not allowed']);
+    exit;
+}
+
+if (!$originOk) {
+    http_response_code(403);
+    echo json_encode(['error' => 'Request not allowed']);
     exit;
 }
 
@@ -43,47 +48,83 @@ if ($url === '' && $description === '') {
     exit;
 }
 
-// Data directory setup
-$dataDir = __DIR__ . '/../data/';
-if (!is_dir($dataDir)) {
-    mkdir($dataDir, 0755, true);
-}
+// Data directory: LEADS_DIR (outside the web root) if set, otherwise api/data/ (protected by .htaccess)
+$dataDir = api_data_dir();
 
-// Simple per-IP rate limiting: max 10 requests per hour
-$ip            = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-$rateLimitFile = $dataDir . 'workflow_rate_limits.json';
-$limits        = [];
-if (file_exists($rateLimitFile)) {
-    $limits = json_decode(file_get_contents($rateLimitFile), true) ?: [];
-}
-$now         = time();
-$windowStart = $now - 3600;
-$limits      = array_values(array_filter($limits, fn($e) => $e['time'] > $windowStart));
-$ipCount     = count(array_filter($limits, fn($e) => $e['ip'] === $ip));
-if ($ipCount >= 10) {
+// Per-IP rate limiting: max 10 requests per hour (keyed on a hash of the IP)
+if (!api_rate_limit('workflow', api_ip_hash(), 10, 3600)) {
     http_response_code(429);
     echo json_encode(['error' => 'Rate limit exceeded. Please try again in an hour.']);
     exit;
 }
-$limits[] = ['ip' => $ip, 'time' => $now];
-file_put_contents($rateLimitFile, json_encode($limits));
+
+/**
+ * Is this URL safe for the server to fetch? Only http(s) to public IP addresses, so a visitor
+ * cannot make the server request internal services (for example Ollama on 127.0.0.1).
+ * Returns [host, port, ip] to pin the connection to, or null.
+ */
+function workflow_safe_target(string $url): ?array
+{
+    $parts = parse_url($url);
+    if (!$parts || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || empty($parts['host'])) {
+        return null;
+    }
+    $host = strtolower(trim($parts['host'], '[]'));
+    $port = (int) ($parts['port'] ?? (strtolower($parts['scheme']) === 'https' ? 443 : 80));
+    if (!in_array($port, [80, 443], true)) {
+        return null;
+    }
+    $ips = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (gethostbynamel($host) ?: []);
+    if (!$ips) {
+        return null;
+    }
+    foreach ($ips as $ip) {
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return null;
+        }
+    }
+    return [$host, $port, $ips[0]];
+}
+
+/** Fetch a public web page, following up to 3 redirects, checking every hop. */
+function workflow_fetch(string $url): string
+{
+    for ($hop = 0; $hop <= 3; $hop++) {
+        $target = workflow_safe_target($url);
+        if (!$target) {
+            return '';
+        }
+        [$host, $port, $ip] = $target;
+        $ch = curl_init();
+        curl_setopt_array($ch, [
+            CURLOPT_URL            => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 12,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_RESOLVE        => [$host . ':' . $port . ':' . $ip],
+            CURLOPT_MAXFILESIZE    => 3000000,
+            CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; RevenueWorkflowBot/1.0)',
+            CURLOPT_HTTPHEADER     => ['Accept-Language: en-GB,en;q=0.9'],
+        ]);
+        $html = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $next = (string) curl_getinfo($ch, CURLINFO_REDIRECT_URL);
+        curl_close($ch);
+        if ($code >= 300 && $code < 400 && $next !== '') {
+            $url = $next;
+            continue;
+        }
+        return is_string($html) ? $html : '';
+    }
+    return '';
+}
 
 // Fetch website text if URL provided
 $websiteContent = '';
 if ($url !== '') {
-    $ch = curl_init();
-    curl_setopt_array($ch, [
-        CURLOPT_URL            => $url,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 12,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_MAXREDIRS      => 3,
-        CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; RevenueWorkflowBot/1.0)',
-        CURLOPT_SSL_VERIFYPEER => false,
-        CURLOPT_HTTPHEADER     => ['Accept-Language: en-US,en;q=0.9'],
-    ]);
-    $html = curl_exec($ch);
-    curl_close($ch);
+    $html = workflow_fetch($url);
 
     if ($html && strlen($html) > 100) {
         $text = preg_replace('/<script[^>]*>.*?<\/script>/si', '', $html);
@@ -148,7 +189,7 @@ flowchart TD
 Rules: mermaid_code must use only alphanumeric node IDs; node labels must contain NO parentheses — write "SQL Handoff" not "SQL (Handoff)"; keep the diagram to 6-8 nodes maximum; revenue_levers must be an array of 3-5 strings; output nothing outside the JSON object.
 PROMPT;
 
-$apiKey = defined('OPENROUTER_API_KEY') ? OPENROUTER_API_KEY : (getenv('OPENROUTER_API_KEY') ?: '');
+$apiKey = defined('OPENROUTER_API_KEY') ? OPENROUTER_API_KEY : api_env('OPENROUTER_API_KEY');
 if (!$apiKey) {
     http_response_code(500);
     echo json_encode(['error' => 'AI service not configured (missing OPENROUTER_API_KEY)']);
@@ -231,6 +272,7 @@ array_unshift($stored, [
     'result'       => $workflow,
 ]);
 if (count($stored) > 500) $stored = array_slice($stored, 0, 500);
-file_put_contents($storageFile, json_encode($stored, JSON_PRETTY_PRINT));
+file_put_contents($storageFile, json_encode($stored, JSON_PRETTY_PRINT), LOCK_EX);
+@chmod($storageFile, 0640);
 
 echo json_encode($workflow);

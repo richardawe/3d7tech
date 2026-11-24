@@ -9,7 +9,7 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -17,20 +17,19 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build project
+      - name: Build site
+        # `prebuild` refreshes src/data/news.json and keeps the committed copy if the fetch fails.
         run: npm run build
         env:
-          VITE_PORTAL_ID: ${{ secrets.VITE_PORTAL_ID }}
-          VITE_FORM_ID: ${{ secrets.VITE_FORM_ID }}
-          VITE_3D_STRATEGY_FORM_ID: ${{ secrets.VITE_3D_STRATEGY_FORM_ID }}
-          VITE_API_KEY: ${{ secrets.VITE_API_KEY }}
-          VITE_CLARITY_ID: ${{ secrets.VITE_CLARITY_ID }}
+          # Public IDs only. Never put a secret in a PUBLIC_* variable: it ships in the HTML.
+          PUBLIC_CLARITY_ID: ${{ secrets.VITE_CLARITY_ID }}
+          PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
 
       - name: Ensure remote directories exist
         env:
@@ -65,13 +64,20 @@ jobs:
           server-dir: public_html/api/
           local-dir: ./api/
           dangerous-clean-slate: false
+          # Never touch lead or submission files on the server. Only data/.htaccess and
+          # data/index.html are uploaded from data/ (the rest of data/ is gitignored anyway).
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
+            config.php
+            data/leads.jsonl
+            data/*.jsonl
+            data/*.json
+            data/*.csv
 
       - name: Deployment notification
         if: success()
         run: |
-          echo "✅ Deployment to 3d7tech.com completed successfully!"
-          echo "🚀 Site is live at https://3d7tech.com"
-          echo ""
-          echo "⚠️  Note: Please manually create the api/data/ directory in cPanel File Manager"
-          echo "   Path: public_html/api/data/"
-          echo "   Permissions: 755"
+          echo "Deployment to 3d7tech.com completed."
+          echo "Site: https://3d7tech.com/"

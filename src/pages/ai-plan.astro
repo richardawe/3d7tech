@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import EndCta from '../components/EndCta.astro';
+import AiPlan from '../islands/AiPlan';
+import { COMPANY } from '../data/company';
+
+const crumbs = [{ name: 'AI plan', path: '/ai-plan/' }];
+---
+
+<Base
+  title="Get a free AI plan for your business | 3D7 Technologies"
+  description="Enter your website and get a free AI plan for your business: a workflow diagram, where AI and automation fit, and the first steps to take. Download it as a PDF."
+  path="/ai-plan/"
+  breadcrumbs={crumbs}
+>
+  <PageHero label="Free tool" crumbs={crumbs}>
+    <h1>Get a free <em>AI plan</em> for your business</h1>
+    <p class="lede">
+      Enter your website address. We read it, map how work probably flows from first enquiry to payment, and show where AI
+      and automation can take work off your team.
+    </p>
+  </PageHero>
+
+  <section class="section section--tight">
+    <div class="wrap plan-wrap">
+      <AiPlan client:load calendly={COMPANY.calendly} />
+      <noscript>
+        <p class="card">The AI plan tool needs JavaScript. You can also book a call and we will plan it with you.</p>
+      </noscript>
+
+      <aside class="card help" aria-labelledby="help-h">
+        <h2 id="help-h">Want help putting this in place?</h2>
+        <p>
+          A plan is the start. We redesign the workflow with the people who run it, train them and build the agents and
+          integrations it needs.
+        </p>
+        <a class="btn btn--primary" href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="ai-plan-help">Book a call</a>
+      </aside>
+    </div>
+  </section>
+
+  <EndCta />
+</Base>
+
+<style>
+  .plan-wrap {
+    max-width: 960px;
+  }
+  .help {
+    margin-top: 8px;
+    border-color: var(--lime);
+  }
+  .help h2 {
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+  }
+</style>
