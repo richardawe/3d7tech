@@ -7,7 +7,8 @@
  * text, and `A & B` fan-outs. Steps are numbered in the order nodes first appear. A step that
  * branches or jumps forward says where it goes next (`next`). A step that points back to an earlier
  * step (a loop) gets its own line per loop, `Then back to step N: <name>` (`loops`), so the PDF never
- * prints "8. Referral Programme. Then step 2.".
+ * prints "8. Referral Programme. Then step 2.". If the loop edge has text (`-->|No|`), it is kept:
+ * `If not, back to step N: <name>`.
  */
 
 export interface PlanStep {
@@ -42,11 +43,22 @@ function cleanLabel(raw: string): string {
     .trim();
 }
 
+/** Turn an edge label into the start of a loop-back line: "No" -> "If not", "Rejected" -> "If rejected". */
+function condition(text?: string): string {
+  const t = (text || '').replace(/[.?!:,]+$/, '').trim();
+  if (!t) return '';
+  if (/^no$/i.test(t)) return 'If not';
+  if (/^yes$/i.test(t)) return 'If so';
+  if (/^(if|when|otherwise|else)\b/i.test(t)) return t.charAt(0).toUpperCase() + t.slice(1);
+  return `If ${t.charAt(0).toLowerCase()}${t.slice(1)}`;
+}
+
 export function mermaidToSteps(code: string): PlanStep[] {
   if (!code) return [];
   const labels = new Map<string, string>();
   const order: string[] = [];
   const edges = new Map<string, string[]>();
+  const edgeText = new Map<string, string>(); // "from>to" -> edge label
 
   const see = (id: string) => {
     if (!labels.has(id)) {
@@ -62,6 +74,7 @@ export function mermaidToSteps(code: string): PlanStep[] {
     // Walk the line: groups of nodes (joined by &) separated by arrows.
     let pos = 0;
     let prev: string[] = [];
+    let pendingText = '';
     let ok = true;
     while (pos < line.length && ok) {
       const group: string[] = [];
@@ -99,14 +112,19 @@ export function mermaidToSteps(code: string): PlanStep[] {
       if (!ok) break;
       for (const from of prev) {
         const list = edges.get(from) || [];
-        for (const to of group) if (!list.includes(to)) list.push(to);
+        for (const to of group) {
+          if (!list.includes(to)) list.push(to);
+          if (pendingText && !edgeText.has(`${from}>${to}`)) edgeText.set(`${from}>${to}`, pendingText);
+        }
         edges.set(from, list);
       }
       prev = group;
       // Arrow, with optional text: -->|text|, -- text -->, ==>, -.->, ---
-      const arrow = /\s*(?:--\s+[^->]+?\s+-->|-\.+->|==+>|--+>|---+|-\.-)\s*(?:\|[^|]*\|)?\s*/y;
+      const arrow = /\s*(?:--\s+([^->]+?)\s+-->|-\.+->|==+>|--+>|---+|-\.-)\s*(?:\|([^|]*)\|)?\s*/y;
       arrow.lastIndex = pos;
-      if (!arrow.exec(line)) break;
+      const a = arrow.exec(line);
+      if (!a) break;
+      pendingText = cleanLabel(a[1] || a[2] || '');
       pos = arrow.lastIndex;
     }
   }
@@ -128,7 +146,10 @@ export function mermaidToSteps(code: string): PlanStep[] {
     if (back.length) {
       // With a forward route as well, the loop is the other option ("Or back to ..."), not the only one.
       const lead = forward.length ? 'Or back' : 'Then back';
-      step.loops = back.map((t) => `${lead} to step ${at(t) + 1}: ${labels.get(t)}`);
+      step.loops = back.map((t) => {
+        const cond = condition(edgeText.get(`${id}>${t}`));
+        return cond ? `${cond}, back to step ${at(t) + 1}: ${labels.get(t)}` : `${lead} to step ${at(t) + 1}: ${labels.get(t)}`;
+      });
     }
     return step;
   });

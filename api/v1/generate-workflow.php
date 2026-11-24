@@ -516,6 +516,10 @@ if (!$workflow) {
 // "from public information" (website) or "from the details you gave" (description).
 unset($workflow['email_subject'], $workflow['email_body']);
 $workflow = workflow_british_plan($workflow);
+// The name the visitor typed wins over the model's guess (page title, PDF and confirmation email).
+if ($businessName !== '') {
+    $workflow['business_name'] = $businessName;
+}
 $workflow['source'] = ($websiteContent === '' && $description !== '') ? 'description' : 'website';
 
 // Persist submission (latest 500)

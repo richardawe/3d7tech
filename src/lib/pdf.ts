@@ -9,6 +9,16 @@ import type { jsPDF as JsPDF } from 'jspdf';
 
 export const CALENDLY = 'https://calendly.com/consult3d7tech/project-consultancy';
 
+/**
+ * jsPDF's built-in Helvetica has no glyph for some Unicode spaces and hyphens that models often
+ * write, and drops them ("time-intensive" printed as "time intensive"). Swap them for plain ASCII
+ * before anything is written: U+2010 hyphen and U+2011 non-breaking hyphen to "-", U+00A0
+ * no-break space and U+202F narrow no-break space to " ".
+ */
+export function pdfText(text: string): string {
+  return (text || '').replace(/[\u2010\u2011]/g, '-').replace(/[\u00A0\u202F]/g, ' ');
+}
+
 const INK: [number, number, number] = [11, 14, 19]; // #0B0E13
 const OLIVE: [number, number, number] = [74, 92, 12]; // #4A5C0C
 const PAGE: [number, number, number] = [255, 255, 255];
@@ -27,7 +37,9 @@ export interface PdfWriter {
   save: (filename: string) => void;
 }
 
-export async function createPdf(title: string, subtitle: string): Promise<PdfWriter> {
+export async function createPdf(rawTitle: string, rawSubtitle: string): Promise<PdfWriter> {
+  const title = pdfText(rawTitle);
+  const subtitle = pdfText(rawSubtitle);
   const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const pageW = doc.internal.pageSize.getWidth();
@@ -93,7 +105,7 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
     doc.setFontSize(10.5);
     // Measure first, then make room for the marker and the first line together, so the marker
     // is never left on its own line or on the previous page.
-    const lines: string[] = doc.splitTextToSize(text || '', contentW - indent);
+    const lines: string[] = doc.splitTextToSize(pdfText(text), contentW - indent);
     ensure(lineH);
     doc.setTextColor(...OLIVE);
     doc.text(marker, margin, y);
@@ -105,7 +117,7 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
     if (after.length) {
       doc.setFontSize(9.5);
       doc.setTextColor(...MUTE);
-      for (const line of after) writeLines(doc.splitTextToSize(line, contentW - indent), 4.8, margin + indent);
+      for (const line of after) writeLines(doc.splitTextToSize(pdfText(line), contentW - indent), 4.8, margin + indent);
     }
     y += 1;
   };
@@ -118,7 +130,7 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(13);
       doc.setTextColor(...OLIVE);
-      writeLines(doc.splitTextToSize(text, contentW), 6.5);
+      writeLines(doc.splitTextToSize(pdfText(text), contentW), 6.5);
       y += 1;
     },
     sub(text) {
@@ -126,13 +138,13 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(...INK);
-      writeLines(doc.splitTextToSize(text, contentW), 5.5);
+      writeLines(doc.splitTextToSize(pdfText(text), contentW), 5.5);
     },
     para(text, size = 10.5) {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(size);
       doc.setTextColor(...INK);
-      writeLines(doc.splitTextToSize(text || '', contentW), size * 0.5);
+      writeLines(doc.splitTextToSize(pdfText(text), contentW), size * 0.5);
       y += 2;
     },
     bullet(text) {
@@ -149,7 +161,7 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(...OLIVE);
-      doc.textWithLink(label, margin, y, { url });
+      doc.textWithLink(pdfText(label), margin, y, { url });
       y += 6;
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);

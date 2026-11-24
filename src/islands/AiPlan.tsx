@@ -156,8 +156,9 @@ export default function AiPlan({ calendly }: Props) {
     setLead(null);
   };
 
+  // What the visitor typed wins over the model's guess, for the page, the PDF and the email.
   const planTitle = (r: WorkflowPlan, i: FormState | null) =>
-    r.business_name || i?.businessName || i?.url || 'Your business';
+    i?.businessName?.trim() || r.business_name || i?.url || 'Your business';
 
   const downloadPdf = async () => {
     if (!result) return;
