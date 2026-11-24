@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import OpenAIPartner from './OpenAIPartner.astro';
-import { COMPANY } from '../data/company';
+import { COMPANY, SERVICE_STEPS } from '../data/company';
 const year = new Date().getFullYear();
 ---
 
@@ -11,8 +11,8 @@ const year = new Date().getFullYear();
       <div class="footer-brand">
         <a href="/" aria-label="3D7 Technologies home"><Logo size="footer" /></a>
         <p class="muted small">
-          AI transformation and change management. We plan the adoption, redesign the work, train your people and build
-          the tools.
+          AI transformation and change management. We plan the adoption, analyse and redesign the work, train your people
+          and build the tools.
         </p>
         <p class="small">{COMPANY.location}</p>
         <OpenAIPartner variant="footer" />
@@ -21,11 +21,13 @@ const year = new Date().getFullYear();
       <div>
         <h2 class="footer-h">Services</h2>
         <ul>
-          <li><a href="/services/#strategy">Strategy and roadmap</a></li>
-          <li><a href="/services/#process">Process redesign</a></li>
-          <li><a href="/services/#adoption">People and adoption</a></li>
-          <li><a href="/services/#governance">Governance</a></li>
-          <li><a href="/services/#build">Build and integrate</a></li>
+          {
+            SERVICE_STEPS.map((s) => (
+              <li>
+                <a href={`/services/#${s.anchor}`}>{s.title}</a>
+              </li>
+            ))
+          }
           <li><a href="/ai-concierge/">AI Concierge</a></li>
         </ul>
       </div>
@@ -71,8 +73,8 @@ const year = new Date().getFullYear();
 
 <style>
   .footer {
-    border-top: 1px solid var(--line);
-    background: var(--ink);
+    border-top: 1px solid var(--hairline);
+    background: var(--bg);
     padding: 64px 0 32px;
   }
   .footer-grid {
@@ -97,7 +99,7 @@ const year = new Date().getFullYear();
     font-size: 0.78rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--mute);
+    color: var(--text-muted);
     margin: 0 0 14px;
   }
   .footer-h--gap {
@@ -113,7 +115,7 @@ const year = new Date().getFullYear();
   }
   .footer a,
   .linklike {
-    color: var(--paper);
+    color: var(--text);
     text-decoration: none;
     font-size: 0.95rem;
     display: inline-block;
@@ -121,7 +123,7 @@ const year = new Date().getFullYear();
   }
   .footer a:hover,
   .linklike:hover {
-    color: var(--lime);
+    color: var(--lime-text);
     text-decoration: underline;
   }
   .linklike {
@@ -134,7 +136,7 @@ const year = new Date().getFullYear();
   .footer-base {
     margin-top: 48px;
     padding-top: 24px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--hairline);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;

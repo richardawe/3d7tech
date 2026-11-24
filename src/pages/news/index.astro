@@ -95,11 +95,11 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
     gap: 16px;
   }
   .posts h3 a {
-    color: var(--paper);
+    color: var(--text);
     text-decoration: none;
   }
   .posts h3 a:hover {
-    color: var(--lime);
+    color: var(--lime-text);
     text-decoration: underline;
   }
   .posts p:last-child {
@@ -111,27 +111,27 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
     font-size: 0.78rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--mute-strong);
+    color: var(--text-muted-strong);
     margin: 0 0 8px;
   }
   .headlines {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--hairline);
     max-width: 860px;
   }
   .headlines li {
     padding: 18px 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--hairline);
   }
   .headlines a {
-    color: var(--paper);
+    color: var(--text);
     font-size: 1.08rem;
     text-decoration: none;
   }
   .headlines a:hover {
-    color: var(--lime);
+    color: var(--lime-text);
     text-decoration: underline;
   }
   .meta {

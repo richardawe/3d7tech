@@ -29,7 +29,7 @@ ${PRODUCTS.map((p) => `- [${p.name}](${p.url}): ${p.line}`).join('\n')}
 ## Key pages
 
 - [Home](${SITE_URL}/): Overview of the programme, free tools and products.
-- [Services](${SITE_URL}/services/): The five workstreams and what each includes.
+- [Services](${SITE_URL}/services/): The six workstreams and what each includes.
 - [Work](${SITE_URL}/work/): Our products and client projects.
 - [About](${SITE_URL}/about/): The company and founder Richard Awe.
 - [AI Concierge](${SITE_URL}/ai-concierge/): A personal AI assistant set-up for leaders.

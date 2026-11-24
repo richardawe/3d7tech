@@ -44,6 +44,8 @@ export interface ServiceStep {
   summary: string;
   outcome: string;
   includes: string[];
+  audience?: string; // "Who it's for"
+  start?: { href: string; label: string; after?: string }[]; // "Start here" links
 }
 
 export const SERVICE_STEPS: ServiceStep[] = [
@@ -59,35 +61,85 @@ export const SERVICE_STEPS: ServiceStep[] = [
       'A named owner and a budget line for AI adoption',
       'A 90-day plan with the first process to redesign',
     ],
+    audience: 'Leaders who need a clear first set of AI priorities, a named owner and a 90-day plan.',
+    start: [
+      { href: '/readiness-check/', label: 'Take the readiness check', after: ' to see how you score on strategy.' },
+      { href: COMPANY.calendly, label: 'Book a call', after: ' to talk through priorities and the first 90 days.' },
+    ],
   },
   {
     num: '02',
-    anchor: 'process',
-    title: 'Process redesign',
-    summary: 'We map the current workflow, then redesign it with AI in the loop.',
-    outcome: 'One workflow that runs the new way, with a baseline to measure it against.',
+    anchor: 'analysis',
+    title: 'Process analysis',
+    summary: 'A map of the current workflow, the bottlenecks and hand-offs, and what to automate with AI.',
+    outcome: 'A shared picture of how the work runs today, and a short list of where AI should go first.',
     includes: [
-      'A map of the workflow as it runs today, built with the people who run it',
-      'A redesigned workflow that shows where AI does the work and where a person decides',
-      'A baseline measure taken before the change, so you can compare after',
-      'Written steps and owners for the new way of working',
+      'A map of the current workflow, built with the people who run it',
+      'The bottlenecks, delays and hand-offs that slow the work down',
+      'A short list of steps that are ready to automate with AI, and those that should stay with a person',
+      'A note on the systems, data and owners involved in each step',
+    ],
+    audience:
+      'Operations and transformation leads who need a shared picture of how work runs today, where it slows down, and which steps are ready for AI.',
+    start: [
+      { href: '/readiness-check/', label: 'Take the readiness check', after: ' to see how you score on process.' },
+      { href: '/ai-plan/', label: 'Get a free AI plan', after: ' for a first look at where automation could fit.' },
+      { href: COMPANY.calendly, label: 'Book a call', after: ' if you want us to map a live workflow with your team.' },
     ],
   },
   {
     num: '03',
-    anchor: 'adoption',
-    title: 'People and adoption',
-    summary: 'Training by role, AI champions, internal comms, and adoption tracking so you can see who uses what.',
-    outcome: 'Staff who use the tools in their own work, and a record that shows it.',
+    anchor: 'process',
+    title: 'Process redesign',
+    summary:
+      'A redesigned workflow with AI in the loop, a baseline to measure it against, and written steps for the new way of working.',
+    outcome: 'One workflow that runs the new way, with a baseline to measure it against.',
     includes: [
-      'Hands-on training for each role, using the tasks that role does every week',
-      'An AI champion in each team, with time and support to help colleagues',
-      'Internal messages that explain what is changing and why',
-      'Adoption tracking, so you can see which teams use which tools',
+      'A redesigned workflow that shows where AI does the work and where a person decides',
+      'A baseline measure taken before the change, so you can compare after',
+      'Written steps and owners for the new way of working',
+      'A handover from the process analysis: which bottlenecks to fix first and which hand-offs to change',
+    ],
+    audience:
+      'Operations and transformation leads who already have a map of the current workflow and want the new way of working designed and written down.',
+    start: [
+      {
+        href: '/services/#analysis',
+        label: 'Start with process analysis',
+        after: ' if the current workflow has not been mapped yet.',
+      },
+      { href: COMPANY.calendly, label: 'Book a call', after: ' to talk through redesigning one workflow.' },
     ],
   },
   {
     num: '04',
+    anchor: 'change',
+    title: 'Change transformation',
+    summary: 'The stakeholder plan, training, adoption support and a way to measure uptake around new systems and AI.',
+    outcome: 'Staff who use the new way of working in their own roles, and a record that shows it.',
+    includes: [
+      'A stakeholder map and a plan for who needs to be involved, informed or trained',
+      'Hands-on training for each role, using the tasks that role does every week',
+      'An AI champion in each team, with time and support to help colleagues',
+      'Adoption tracking, so you can see which teams use which tools and where uptake is lagging',
+    ],
+    audience:
+      'Managing directors, COOs and transformation leads who are introducing new systems or AI and need their staff to use them.',
+    start: [
+      {
+        href: '/readiness-check/',
+        label: 'Take the readiness check',
+        after: ' to see how you score on people and change.',
+      },
+      {
+        href: COMPANY.calendly,
+        label: 'Book a call',
+        after: ' to talk through stakeholders, training and adoption in your team.',
+      },
+    ],
+  },
+  {
+    num: '05',
     anchor: 'governance',
     title: 'Governance',
     summary: 'An AI use policy, data handling, risk review and human sign-off points.',
@@ -98,9 +150,14 @@ export const SERVICE_STEPS: ServiceStep[] = [
       'A risk review for each AI use case before it goes live',
       'Defined points where a person signs off AI output before it reaches customers or decisions',
     ],
+    audience: 'Leaders who need rules their team can follow and their board can check, before AI use spreads.',
+    start: [
+      { href: '/readiness-check/', label: 'Take the readiness check', after: ' to see how you score on governance.' },
+      { href: COMPANY.calendly, label: 'Book a call', after: ' to talk through an AI use policy and sign-off points.' },
+    ],
   },
   {
-    num: '05',
+    num: '06',
     anchor: 'build',
     title: 'Build and integrate',
     summary: 'Agents, MCP and API integrations, WhatsApp operations, AI-ready websites.',
@@ -110,6 +167,12 @@ export const SERVICE_STEPS: ServiceStep[] = [
       'Connections between AI models and the systems you already use',
       'Operations run over WhatsApp, where your customers already are',
       'Websites that AI search tools and agents can read',
+    ],
+    audience:
+      'Teams that already know the process they want to change and need the agents or integrations to run it.',
+    start: [
+      { href: '/ai-plan/', label: 'Get a free AI plan', after: ' to see where automation could fit.' },
+      { href: COMPANY.calendly, label: 'Book a call', after: ' to scope an agent or integration.' },
     ],
   },
 ];
@@ -274,6 +337,10 @@ export const FAQS: Faq[] = [
     a: 'Yes. We build AI agents, MCP and API integrations, WhatsApp operations and AI-ready websites, and we run eight AI products of our own.',
   },
   {
+    q: 'What is the difference between process analysis and process redesign?',
+    a: 'Process analysis maps how the work runs today, finds the bottlenecks and hand-offs, and agrees which steps to automate with AI. Process redesign takes that map and designs the new workflow, with a baseline to measure it against and written steps for the new way of working.',
+  },
+  {
     q: 'How do we start?',
     a: 'Book a call. We will talk through where your business is with AI, what you want it to do and whether we are the right fit.',
   },
@@ -281,7 +348,8 @@ export const FAQS: Faq[] = [
 
 export const CONTACT_TOPICS = [
   { value: 'strategy', label: 'AI strategy and roadmap' },
-  { value: 'adoption', label: 'Change and adoption' },
+  { value: 'process', label: 'Process analysis or redesign' },
+  { value: 'adoption', label: 'Change transformation' },
   { value: 'governance', label: 'Governance' },
   { value: 'build', label: 'Build an agent or integration' },
   { value: 'other', label: 'Something else' },

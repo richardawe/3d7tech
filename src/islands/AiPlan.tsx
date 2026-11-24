@@ -213,7 +213,7 @@ export default function AiPlan({ calendly }: Props) {
               <p className="weak-name">How the work runs today</p>
               <p>{result.current_workflow_summary}</p>
             </div>
-            <div className="weak" style={{ borderLeftColor: 'var(--lime)' }}>
+            <div className="weak" style={{ borderLeftColor: 'var(--brand-lime)' }}>
               <p className="weak-name">The workflow we recommend</p>
               <p>{result.recommended_workflow_summary}</p>
             </div>

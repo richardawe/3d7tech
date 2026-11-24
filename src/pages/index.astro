@@ -92,8 +92,8 @@ const websiteLd = {
         <p class="label">The programme</p>
         <h2 id="programme-h">How we take you <em>through it</em></h2>
         <p class="lede">
-          Five workstreams, run in the order your business needs them. We usually start with strategy and governance, then
-          redesign one process at a time.
+          Six workstreams, run in the order your business needs them. We usually start with strategy and governance, then
+          analyse and redesign one process at a time.
         </p>
       </div>
       <ol class="steps">
@@ -181,7 +181,7 @@ const websiteLd = {
     position: relative;
     overflow: hidden;
     padding: clamp(56px, 10vw, 128px) 0 clamp(56px, 8vw, 96px);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--hairline);
   }
   .hero-inner {
     position: relative;
@@ -197,7 +197,7 @@ const websiteLd = {
     list-style: none;
     margin: 40px 0 0;
     padding: 20px 0 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--hairline);
     display: flex;
     flex-wrap: wrap;
     gap: 12px 32px;
@@ -205,14 +205,41 @@ const websiteLd = {
     font-size: 0.8rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--mute-strong);
+    color: var(--text-muted-strong);
   }
   .trust li {
     display: flex;
     align-items: center;
   }
+  /* Short desktop viewports (1280x720): keep the hero buttons clear of the cookie bar. */
+  @media (max-height: 760px) {
+    .hero {
+      padding-top: 48px;
+      padding-bottom: 32px;
+    }
+  }
+  /* Small screens: the trust strip (with the OpenAI line) sits above the buttons, so the cookie
+     bar and the sticky call bar at the bottom of the screen do not cover it. */
+  @media (max-width: 767px) {
+    .hero-inner {
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-inner > * {
+      order: 1;
+    }
+    .hero-inner .trust {
+      order: 2;
+      margin-top: 4px;
+      padding-top: 16px;
+    }
+    .hero-inner .hero-ctas {
+      order: 3;
+      margin-top: 24px;
+    }
+  }
   .trust strong {
-    color: var(--lime);
+    color: var(--lime-text);
     font-weight: 500;
     margin-left: 0.4em;
   }
@@ -227,18 +254,18 @@ const websiteLd = {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--hairline);
   }
   .step {
     display: grid;
     grid-template-columns: 56px 1fr;
     gap: 8px 20px;
     padding: 28px 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--hairline);
   }
   .step-num {
     font-family: var(--font-mono);
-    color: var(--lime);
+    color: var(--lime-text);
     font-size: 0.95rem;
     padding-top: 0.5em;
   }
@@ -246,14 +273,14 @@ const websiteLd = {
     margin: 0 0 0.5em;
   }
   .step-outcome {
-    color: var(--mute-strong);
+    color: var(--text-muted-strong);
   }
   .step-outcome-label {
     font-family: var(--font-mono);
     font-size: 0.74rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--ember);
+    color: var(--ember-text);
     margin-right: 0.5em;
   }
   .step-link {
@@ -284,7 +311,7 @@ const websiteLd = {
     font-size: 0.78rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--sky);
+    color: var(--link);
   }
   .clients-head {
     margin: 56px 0 20px;

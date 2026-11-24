@@ -15,9 +15,10 @@
 </div>
 
 <style>
-  /* Slim full-width bar on the bottom edge. On small screens it sits directly above the sticky
-     call bar (.mbar, MobileBar.astro), which is 69px plus the safe-area inset. Kept short so it
-     clears the hero trust strip at 1440px and the hero copy and calls to action at 390px. */
+  /* Slim full-width bar on the bottom edge. On desktop it is one row, no taller than 44px. On small
+     screens it sits directly above the sticky call bar (.mbar, MobileBar.astro), which is 69px plus
+     the safe-area inset; the home hero moves its trust strip above the buttons there, so the bar
+     does not cover it. */
   .cookie {
     position: fixed;
     z-index: 60;
@@ -25,9 +26,9 @@
     right: 0;
     bottom: 0;
     padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-    background: var(--ink2);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+    background: var(--surface);
+    border-top: 1px solid var(--hairline);
+    box-shadow: 0 -8px 24px var(--shadow);
   }
   .cookie[hidden] {
     display: none;
@@ -52,6 +53,15 @@
     min-height: 36px;
     padding: 0.35rem 0.9rem;
     font-size: 0.85rem;
+  }
+  @media (min-width: 768px) {
+    .cookie {
+      padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
+    }
+    .cookie-actions .btn {
+      min-height: 32px;
+      padding: 0.25rem 0.9rem;
+    }
   }
   @media (max-width: 767px) {
     .cookie {

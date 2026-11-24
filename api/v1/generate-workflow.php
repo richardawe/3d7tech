@@ -4,6 +4,7 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
 require_once __DIR__ . '/../lib/bootstrap.php';
+header('X-Content-Type-Options: nosniff');
 
 // Time budget: the whole request (website fetch + up to two model calls) must finish in about
 // 25 seconds, so the visitor sees a friendly error rather than a gateway timeout.
@@ -227,6 +228,12 @@ const OPENROUTER_DEFAULT_FALLBACK_MODEL = 'google/gemma-4-26b-a4b-it:free';
 const OPENROUTER_MAX_TOKENS = 8192;
 // Leave this long for the fallback call when deciding how long the primary may run.
 const OPENROUTER_FALLBACK_RESERVE_SECONDS = 9;
+// At most this many model calls per request (primary, next model, one more retry), all inside
+// the 25-second budget. A retry of the same model waits about 2 seconds first.
+const OPENROUTER_MAX_ATTEMPTS = 3;
+const OPENROUTER_RETRY_DELAY_SECONDS = 2;
+// Do not start a model call with less time than this left.
+const OPENROUTER_MIN_ATTEMPT_SECONDS = 4;
 
 /**
  * Spend guard: only ":free" models unless Richard has approved spend (SetEnv OPENROUTER_ALLOW_PAID 1).
@@ -250,8 +257,9 @@ function workflow_pick_model(string $envName, string $default): string
 }
 
 /**
- * US to UK spelling for -ize/-yze words in model text: organize -> organise, optimization ->
- * optimisation, analyze -> analyse. Leaves alone words where "ize" is not the verb suffix (size,
+ * US to UK spelling in model text: organize -> organise, optimization -> optimisation, analyze ->
+ * analyse, and inquiry -> enquiry (Inquiries -> Enquiries, INQUIRIES -> ENQUIRIES). Case-insensitive,
+ * and the original capitalisation is kept. Leaves alone words where "ize" is not the verb suffix (size,
  * resize, prize, seize, maize, capsize, ...), URLs, email addresses and anything joined to digits,
  * underscores or other identifier characters.
  */
@@ -272,6 +280,7 @@ function workflow_british(string $text): string
 
 function workflow_british_word(string $word): string
 {
+    $word = workflow_british_enquiry($word);
     $suffixes = 'e|es|ed|ing|er|ers|ation|ations|ational|able|ability';
     if (!preg_match('/^([a-z]+)([iy])z(' . $suffixes . ')$/i', $word, $m) || strlen($m[1]) < 2) {
         return $word;
@@ -290,6 +299,18 @@ function workflow_british_word(string $word): string
     $zPos = strlen($m[1]) + 1;
     $s = ctype_upper($word[$zPos]) ? 'S' : 's';
     return substr($word, 0, $zPos) . $s . substr($word, $zPos + 1);
+}
+
+/** inquiry/inquiries/inquire... -> enquiry/enquiries/enquire..., keeping the case of each letter. */
+function workflow_british_enquiry(string $word): string
+{
+    return (string) preg_replace_callback(
+        '/^i(?=nquir(?:y|ies|e|es|ed|ing|er|ers)$)/i',
+        static function (array $m): string {
+            return $m[0] === 'I' ? 'E' : 'e';
+        },
+        $word
+    );
 }
 
 /** Apply workflow_british() to every text field except the Mermaid source and the business name. */
@@ -410,25 +431,59 @@ $fallbackModel = workflow_pick_model('OPENROUTER_FALLBACK_MODEL', OPENROUTER_DEF
 $attempts = [];
 $workflow = null;
 
-// Primary: leave enough time for one fallback attempt.
-$primaryTimeout = workflow_seconds_left() - OPENROUTER_FALLBACK_RESERVE_SECONDS;
-if ($primaryTimeout < 6) {
-    $primaryTimeout = workflow_seconds_left() - 1;
-}
-$result = workflow_call_model($primaryModel, $prompt, $apiKey, $primaryTimeout);
-$attempts[] = [$primaryModel, $result];
-$workflow = $result['workflow'];
-
-// Fallback: once, only for retryable failures, only if there is time, and only if it's a different model.
-if (!$workflow && $result['retry'] && $fallbackModel !== $primaryModel && workflow_seconds_left() >= 4) {
-    $result = workflow_call_model($fallbackModel, $prompt, $apiKey, workflow_seconds_left() - 1);
-    $attempts[] = [$fallbackModel, $result];
+// Try the primary model. On a failure another call may fix (429, upstream 5xx, timeout, empty or
+// unparseable output, finish_reason "length", or a model-specific 4xx such as a withdrawn model),
+// move to the next free model straight away; with no other model left, retry once after about
+// 2 seconds. Auth and credit errors (401, 402, 403) are not retried. Every call stays inside the
+// 25-second budget, so a single upstream failure no longer goes straight to an error.
+$models = array_values(array_unique([$primaryModel, $fallbackModel]));
+$modelIndex = 0;
+$retriedSame = false;
+for ($try = 0; $try < OPENROUTER_MAX_ATTEMPTS; $try++) {
+    if ($try === 0) {
+        // Primary: leave enough time for one more attempt.
+        $timeout = workflow_seconds_left() - OPENROUTER_FALLBACK_RESERVE_SECONDS;
+        if ($timeout < 6) {
+            $timeout = workflow_seconds_left() - 1;
+        }
+    } else {
+        $timeout = workflow_seconds_left() - 1;
+    }
+    $model = $models[$modelIndex];
+    $result = workflow_call_model($model, $prompt, $apiKey, $timeout);
+    $attempts[] = [$model, $result];
     $workflow = $result['workflow'];
+    if ($workflow) {
+        break;
+    }
+
+    $fatal = in_array($result['status'], ['http_401', 'http_402', 'http_403'], true);
+    $modelSpecific = !$result['retry'] && !$fatal && strpos($result['status'], 'http_4') === 0;
+    if ($fatal || (!$result['retry'] && !$modelSpecific)) {
+        break;
+    }
+
+    if ($modelIndex + 1 < count($models)) {
+        // Next free model, straight away.
+        $modelIndex++;
+    } elseif ($result['retry'] && !$retriedSame
+        && workflow_seconds_left() >= OPENROUTER_RETRY_DELAY_SECONDS + OPENROUTER_MIN_ATTEMPT_SECONDS) {
+        // No other model left: wait about 2 seconds and retry the primary once.
+        $retriedSame = true;
+        $modelIndex = 0;
+        usleep(OPENROUTER_RETRY_DELAY_SECONDS * 1000000);
+    } else {
+        break;
+    }
+
+    if (workflow_seconds_left() < OPENROUTER_MIN_ATTEMPT_SECONDS) {
+        break;
+    }
 }
 
 if ($workflow && count($attempts) > 1) {
-    error_log('[3d7 workflow] fallback used: model=' . $primaryModel . ' status=' . $attempts[0][1]['status']
-        . '; served by ' . $fallbackModel);
+    error_log('[3d7 workflow] retry used: model=' . $attempts[0][0] . ' status=' . $attempts[0][1]['status']
+        . '; served by ' . end($attempts)[0] . ' on attempt ' . count($attempts));
 }
 
 if (!$workflow) {

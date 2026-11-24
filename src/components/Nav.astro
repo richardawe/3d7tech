@@ -40,6 +40,25 @@ const links = [
         </li>
       </ul>
     </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to light mode" data-theme-toggle>
+      <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+        <path
+          d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"></path>
+      </svg>
+      <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path
+          d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"></path>
+      </svg>
+    </button>
     <a class="btn btn--primary btn--sm nav-cta" href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="nav">
       Book a call
     </a>
@@ -51,6 +70,52 @@ const links = [
 </header>
 
 <script>
+  type Theme = 'light' | 'dark';
+  const THEME_KEY = '3d7_theme';
+  const root = document.documentElement;
+  const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+
+  const current = (): Theme => (root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+  function syncButton(theme: Theme) {
+    themeBtn?.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+
+  function applyTheme(theme: Theme) {
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#F3EFE6' : '#0B0E13');
+    syncButton(theme);
+    window.dispatchEvent(new CustomEvent('3d7:theme-change', { detail: { theme } }));
+  }
+
+  syncButton(current());
+  themeBtn?.addEventListener('click', () => {
+    const next: Theme = current() === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // storage blocked: still switch the theme for this page
+    }
+    applyTheme(next);
+  });
+
+  // Follow OS changes only while the visitor has not chosen a theme.
+  try {
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    mq.addEventListener('change', (e) => {
+      let stored: string | null = null;
+      try {
+        stored = localStorage.getItem(THEME_KEY);
+      } catch {
+        /* ignore */
+      }
+      if (stored !== 'light' && stored !== 'dark') applyTheme(e.matches ? 'light' : 'dark');
+    });
+  } catch {
+    /* matchMedia unavailable */
+  }
+
   const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
   const list = document.getElementById('nav-links');
   toggle?.addEventListener('click', () => {
@@ -73,10 +138,10 @@ const links = [
     top: 0;
     z-index: 50;
     height: var(--nav-h);
-    background: rgba(11, 14, 19, 0.78);
+    background: var(--nav-bg);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--hairline);
   }
   .nav-inner {
     height: 100%;
@@ -103,17 +168,17 @@ const links = [
     align-items: center;
     min-height: 40px;
     padding: 0 12px;
-    color: var(--paper);
+    color: var(--text);
     text-decoration: none;
     font-size: 0.95rem;
     border-radius: var(--radius-pill);
   }
   .nav-links a:not(.btn):hover,
   .nav-links a[aria-current='page'] {
-    background: var(--ink3);
+    background: var(--surface-2);
   }
   .nav-links a[aria-current='page'] {
-    color: var(--lime);
+    color: var(--lime-text);
   }
   .nav-cta-mobile {
     display: none;
@@ -121,24 +186,58 @@ const links = [
   .nav-toggle {
     display: none;
   }
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+  .theme-toggle:hover {
+    background: var(--surface-2);
+  }
+  .theme-icon {
+    display: block;
+  }
+  .theme-icon--moon {
+    display: none;
+  }
+  :global(html[data-theme='light']) .theme-icon--sun {
+    display: none;
+  }
+  :global(html[data-theme='light']) .theme-icon--moon {
+    display: block;
+  }
 
   @media (max-width: 1023px) {
     .nav-cta {
       display: none;
     }
+    .nav-inner {
+      gap: 12px;
+    }
     nav {
       margin-left: 0;
     }
-    .nav-toggle {
+    .theme-toggle {
       margin-left: auto;
+    }
+    .nav-toggle {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       min-height: 44px;
       padding: 0 16px;
       background: transparent;
-      color: var(--paper);
-      border: 1px solid var(--line);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: var(--radius-pill);
       font: inherit;
       font-size: 0.95rem;
@@ -169,8 +268,8 @@ const links = [
       flex-direction: column;
       gap: 2px;
       padding: 12px var(--gutter) 20px;
-      background: var(--ink);
-      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      border-bottom: 1px solid var(--hairline);
     }
     .nav-links.is-open {
       display: flex;
