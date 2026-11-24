@@ -16,6 +16,7 @@ export interface PdfWriter {
   sub: (text: string) => void;
   para: (text: string, size?: number) => void;
   bullet: (text: string) => void;
+  numbered: (n: number, text: string) => void;
   gap: (mm: number) => void;
   link: (label: string, url: string) => void;
   save: (filename: string) => void;
@@ -40,8 +41,15 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
   };
   const ensure = (needed: number) => {
     if (y + needed > pageH - 20) {
+      // paint() switches to the small grey footer style; restore the caller's text style after.
+      const font = doc.getFont();
+      const size = doc.getFontSize();
+      const colour = doc.getTextColor();
       doc.addPage();
       paint();
+      doc.setFont(font.fontName, font.fontStyle);
+      doc.setFontSize(size);
+      doc.setTextColor(colour);
       y = 22;
     }
   };
@@ -72,6 +80,26 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
     }
   };
 
+  /** A list item: marker in lime, text indented. */
+  const listItem = (marker: string, text: string) => {
+    const lineH = 5.3;
+    const indent = 7;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    // Measure first, then make room for the marker and the first line together, so the marker
+    // is never left on its own line or on the previous page.
+    const lines: string[] = doc.splitTextToSize(text || '', contentW - indent);
+    ensure(lineH);
+    doc.setTextColor(...LIME);
+    doc.text(marker, margin, y);
+    doc.setTextColor(...PAPER);
+    doc.text(lines[0] ?? '', margin + indent, y);
+    y += lineH;
+    // Further lines wrap indented under the text, not under the marker.
+    writeLines(lines.slice(1), lineH, margin + indent);
+    y += 1;
+  };
+
   return {
     doc,
     heading(text) {
@@ -98,16 +126,10 @@ export async function createPdf(title: string, subtitle: string): Promise<PdfWri
       y += 2;
     },
     bullet(text) {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10.5);
-      doc.setTextColor(...PAPER);
-      const lines = doc.splitTextToSize(text, contentW - 6);
-      ensure(6);
-      doc.setTextColor(...LIME);
-      doc.text('-', margin, y);
-      doc.setTextColor(...PAPER);
-      writeLines(lines, 5.3, margin + 6);
-      y += 1;
+      listItem('-', text);
+    },
+    numbered(n, text) {
+      listItem(`${n}.`, text);
     },
     gap(mm) {
       y += mm;
