@@ -33,6 +33,7 @@ ${PRODUCTS.map((p) => `- [${p.name}](${p.url}): ${p.line}`).join('\n')}
 - [Work](${SITE_URL}/work/): Our products and client projects.
 - [About](${SITE_URL}/about/): The company and founder Richard Awe.
 - [AI Concierge](${SITE_URL}/ai-concierge/): A personal AI assistant set-up for leaders.
+- [Data leads](${SITE_URL}/data-leads/): We use public data to help businesses find the right customers at the right time, with sponsor licence leads as the worked example.
 - [Contact](${SITE_URL}/contact/): Contact form, call booking, WhatsApp and email.
 - [Privacy policy](${SITE_URL}/privacy/): How we handle your data under UK GDPR.
 
