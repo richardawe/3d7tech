@@ -32,6 +32,8 @@ jobs:
           PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
           # Chatbot stays off unless the repository variable is set to "true" (needs Ollama on the server).
           PUBLIC_CHAT_ENABLED: ${{ vars.PUBLIC_CHAT_ENABLED }}
+          # Cloudflare Turnstile site key (public). Empty means the lead forms show no widget.
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
 
       - name: Deploy frontend to cPanel via FTP
         uses: SamKirkland/FTP-Deploy-Action@4.3.0

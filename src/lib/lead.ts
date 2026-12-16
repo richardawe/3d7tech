@@ -15,6 +15,7 @@ export interface LeadInput {
   payload?: Record<string, unknown>;
   website?: string; // honeypot
   startedAt: number;
+  turnstileToken?: string; // Cloudflare Turnstile, when a site key is set
 }
 
 export async function submitLead(input: LeadInput): Promise<{ ok: boolean; error?: string }> {

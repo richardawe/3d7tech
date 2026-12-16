@@ -11,6 +11,12 @@
  *   LEAD_NOTIFY_EMAIL  where new-lead emails go (default: richard.awe@3d7tech.com)
  *   MAIL_FROM          sender address (default: noreply@3d7tech.com)
  *   HUBSPOT_TOKEN      HubSpot private-app token; when empty, HubSpot is skipped
+ *   TURNSTILE_SECRET_KEY, LEAD_HOURLY_CAP  see api/lib/guard.php
+ *
+ * Abuse protection (api/lib/guard.php): a Turnstile token (turnstileToken in the JSON), a cap on
+ * accepted submissions per form per hour, and before any email to the visitor: suppression list,
+ * address check and one email per address per form per 24 hours. A request stopped by any of
+ * these gets the same {"ok":true} answer as a real one, so nothing is revealed about an address.
  */
 
 error_reporting(0);
@@ -18,6 +24,7 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
 require_once __DIR__ . '/../lib/bootstrap.php';
+require_once __DIR__ . '/../lib/guard.php';
 header('X-Content-Type-Options: nosniff');
 
 const LEAD_MAX_BODY = 32768; // 32 KB
@@ -119,6 +126,16 @@ if (!$lead['consent']) {
 }
 if (!in_array($lead['teamSize'], $teamSizes, true)) {
     $lead['teamSize'] = '';
+}
+
+// Turnstile: a missing or failed token stores nothing and sends nothing.
+if (!guard_turnstile_ok(is_string($in['turnstileToken'] ?? null) ? trim($in['turnstileToken']) : '')) {
+    api_json(200, ['ok' => true]);
+}
+
+// Site-wide cap per form per rolling hour, which holds against rotating IP addresses.
+if (!guard_hourly_ok($lead['type'])) {
+    api_json(200, ['ok' => true]);
 }
 
 // Payload: any JSON object, re-encoded and capped.
@@ -265,7 +282,10 @@ $body[] = htmlspecialchars(
 send_mail($notifyTo, $subject, implode("\n", $body), $mailFrom, $lead['email']);
 
 // Confirmation to the lead (readiness and AI plan only). No attachment.
-if ($lead['type'] === 'readiness' || $lead['type'] === 'ai-plan') {
+// Sent only if the address is not suppressed, passes the address check and was not emailed
+// by this form in the last 24 hours.
+if (($lead['type'] === 'readiness' || $lead['type'] === 'ai-plan')
+    && guard_may_email_visitor($lead['type'], $lead['email'])) {
     $first = explode(' ', $lead['name'])[0];
     $c = [];
     $c[] = 'Hello ' . e($first) . ',';
