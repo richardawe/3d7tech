@@ -1,4 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
+import Turnstile, { type TurnstileHandle } from './Turnstile';
+import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
 import { isValidEmail, submitLead, type LeadInput } from '../lib/lead';
 
 export const TEAM_SIZES = ['1-10', '11-50', '51-250', '250+'];
@@ -34,6 +36,8 @@ export default function LeadGate({
   const [website, setWebsite] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const turnstile = useRef<TurnstileHandle>(null);
   const id = (f: string) => `${type}-${f}`;
 
   const submit = async (e: FormEvent) => {
@@ -45,6 +49,7 @@ export default function LeadGate({
     if (showRoleAndTeam && !teamSize) return setError('Please choose your team size.');
     if (!consent) return setError('Please tick the box so we can send you your plan.');
 
+    if (TURNSTILE_SITE_KEY && !turnstileToken) return setError('Please wait for the security check to finish.');
     setSending(true);
     const lead: LeadInput = {
       type,
@@ -57,10 +62,12 @@ export default function LeadGate({
       payload: getPayload(),
       website,
       startedAt: startedAt.current,
+      turnstileToken,
     };
     const res = await submitLead(lead);
     setSending(false);
     if (!res.ok) {
+      turnstile.current?.reset(); // each token works once
       setError(res.error || 'Something went wrong. Please try again.');
       return;
     }
@@ -119,6 +126,8 @@ export default function LeadGate({
         <input id={id('consent')} type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>Send me my plan and occasional updates from 3D7. You can unsubscribe at any time.</span>
       </label>
+
+      <Turnstile ref={turnstile} onToken={setTurnstileToken} />
 
       {error && (
         <p className="form-error" role="alert">

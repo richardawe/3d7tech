@@ -51,6 +51,12 @@ SetEnv HUBSPOT_TOKEN <private app token>
 | `MAIL_FROM` | `noreply@3d7tech.com` | Must be able to send: set up the mailbox or forwarder, and turn on SPF and DKIM in cPanel Email Deliverability |
 | `LEADS_DIR` | `public_html/api/data/` | Put this outside the web root. Create it with `chmod 0750`. |
 | `HUBSPOT_TOKEN` | unset | When unset, HubSpot is skipped and leads are only saved and emailed |
+| `TURNSTILE_SECRET_KEY` | unset | Cloudflare Turnstile secret for the lead forms. When unset, the token check is skipped (one log warning an hour). Set it only after a build with `PUBLIC_TURNSTILE_SITE_KEY` is live, or every lead is dropped. `api/config.php` may define it instead. |
+| `LEAD_HOURLY_CAP` | `30` | Accepted submissions per form (contact, readiness, AI plan) per rolling hour. Over the cap nothing is saved or sent, and one line is logged. |
+
+The Turnstile site key is a build value, not a server one: set the repository variable `PUBLIC_TURNSTILE_SITE_KEY` (Settings, Secrets and variables, Actions, Variables) and redeploy. It is public.
+
+To stop emailing someone, add their address (or its lowercase sha256) on its own line in `suppressed-emails.txt` in the leads directory (`LEADS_DIR`). The lead forms email each address at most once per form per 24 hours, and never one that is suppressed, disposable or has no mail server. `mail()` has no bounce or complaint handling, so bounces must be added to that file by hand.
 
 Both models must be `:free` unless `SetEnv OPENROUTER_ALLOW_PAID 1` is also set, which needs Richard's approval for the spend. `openrouter/free` (a random-model router) is never used. Failures are logged to the PHP error log with the model and the reason, for example `status=finish_reason=length` or `status=rate_limited`.
 

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Turnstile, { type TurnstileHandle } from './Turnstile';
+import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
 import { isValidEmail, submitLead } from '../lib/lead';
 import { track } from '../lib/analytics';
 import { calendlyUrl } from '../lib/pdf';
@@ -20,6 +22,8 @@ export default function ContactForm({ topics }: Props) {
   const [website, setWebsite] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const turnstile = useRef<TurnstileHandle>(null);
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
@@ -43,6 +47,7 @@ export default function ContactForm({ topics }: Props) {
     if (!isValidEmail(email)) return setError('Please enter a valid email address.');
     if (!message.trim()) return setError('Please add a short message.');
     if (!consent) return setError('Please tick the box so we can reply to you.');
+    if (TURNSTILE_SITE_KEY && !turnstileToken) return setError('Please wait for the security check to finish.');
     setSending(true);
     const topicLabel = topics.find((o) => o.value === topic)?.label || topic;
     const res = await submitLead({
@@ -55,9 +60,13 @@ export default function ContactForm({ topics }: Props) {
       consent,
       website,
       startedAt: startedAt.current,
+      turnstileToken,
     });
     setSending(false);
-    if (!res.ok) return setError(res.error || 'Something went wrong. Please try again.');
+    if (!res.ok) {
+      turnstile.current?.reset(); // each token works once
+      return setError(res.error || 'Something went wrong. Please try again.');
+    }
     track('contact_submit', { topic });
     setSent(true);
   };
@@ -121,6 +130,8 @@ export default function ContactForm({ topics }: Props) {
         <input id="c-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>3D7 can keep these details and email me about this enquiry.</span>
       </label>
+
+      <Turnstile ref={turnstile} onToken={setTurnstileToken} />
 
       {error && (
         <p className="form-error" role="alert">

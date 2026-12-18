@@ -28,3 +28,6 @@ jobs:
 
       - name: PHP syntax
         run: for f in $(find api -name '*.php'); do php -l "$f"; done
+
+      - name: Lead form protection tests
+        run: php scripts/test-lead-guard.php
