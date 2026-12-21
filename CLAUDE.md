@@ -36,7 +36,7 @@ The 3D7 Technologies website: an **Astro 5 static site** (`output: 'static'`, `b
 
 ### Copy rules
 
-UK spelling. No "quietly", "most people", "like a pro", "seamless", "powerful", "cutting-edge", "game-changing", arrows, emoji, prices, or statistics without a source. Write to one reader as "you". `npm run lint` enforces the word list on the built site.
+UK spelling. No "quietly", "most people", "like a pro", "seamless", "powerful", "cutting-edge", "game-changing", arrows, emoji, prices (except on `/data-leads/` and its Services teaser), or statistics without a source. Write to one reader as "you". `npm run lint` enforces the word list on the built site.
 
 ### Analytics and consent
 
