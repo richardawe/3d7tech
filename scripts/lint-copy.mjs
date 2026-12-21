@@ -74,9 +74,7 @@ for (const f of files) {
   if (!desc) problems.push(`${r}: missing meta description`);
   else {
     const plain = desc.replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');
-    // /data-leads/ uses an approved 171-character description; every other page keeps the 150-160 rule.
-    const maxLen = r.startsWith('data-leads') ? 175 : 160;
-    if (plain.length < 150 || plain.length > maxLen) problems.push(`${r}: description is ${plain.length} characters (want 150-${maxLen})`);
+    if (plain.length < 150 || plain.length > 160) problems.push(`${r}: description is ${plain.length} characters (want 150-160)`);
     if (descriptions.has(desc)) problems.push(`${r}: duplicate description (also ${descriptions.get(desc)})`);
     else descriptions.set(desc, r);
   }
