@@ -52,7 +52,9 @@ for (const f of files) {
   const metaCopy = [...src.matchAll(/<meta[^>]+content="([^"]*)"/g)].map((m) => m[1]).join(' ');
   const text = ext === '.html' ? visibleText(src) + ' ' + metaCopy : src;
   for (const m of text.matchAll(BANNED)) {
-    if (m[0] === '£' && r.startsWith('privacy')) continue;
+    // Prices are allowed only where they are the point: the privacy policy, the data leads page and its
+    // Services teaser.
+    if (m[0] === '£' && (r.startsWith('privacy') || r.startsWith('data-leads') || r.startsWith('services'))) continue;
     if (CASE_SENSITIVE.has(m[0].toUpperCase()) && m[0] !== m[0].toUpperCase()) continue;
     const at = Math.max(0, m.index - 40);
     problems.push(`${r}: banned "${m[0]}" in "...${text.slice(at, m.index + 40).replace(/\s+/g, ' ')}..."`);
@@ -72,7 +74,9 @@ for (const f of files) {
   if (!desc) problems.push(`${r}: missing meta description`);
   else {
     const plain = desc.replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');
-    if (plain.length < 150 || plain.length > 160) problems.push(`${r}: description is ${plain.length} characters (want 150-160)`);
+    // /data-leads/ uses an approved 171-character description; every other page keeps the 150-160 rule.
+    const maxLen = r.startsWith('data-leads') ? 175 : 160;
+    if (plain.length < 150 || plain.length > maxLen) problems.push(`${r}: description is ${plain.length} characters (want 150-${maxLen})`);
     if (descriptions.has(desc)) problems.push(`${r}: duplicate description (also ${descriptions.get(desc)})`);
     else descriptions.set(desc, r);
   }

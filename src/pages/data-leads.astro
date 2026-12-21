@@ -1,4 +1,6 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { COMPANY, SITE_URL } from '../data/company';
@@ -9,16 +11,73 @@ const crumbs = [
 ];
 
 const description =
-  '3D7 Technologies uses public data to help businesses find the right customers at the right time. Ask for a free 10-company sample for your city or the whole UK.';
+  '3D7 Technologies turns UK public records into weekly customer lead lists. Start with newly licensed UK visa sponsors from £99 a month, or ask for a free 10-company sample.';
+
+// The sample table is read from the same static file visitors download, so the two cannot drift apart.
+const CSV_PATH = '/data-leads/preview-10-companies.csv';
+const csvText = fs.readFileSync(path.resolve('public' + CSV_PATH), 'utf8');
+
+// Minimal RFC 4180 parser: quoted fields may hold commas and doubled quotes.
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') {
+      row.push(field);
+      field = '';
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else field += c;
+  }
+  if (field || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows.filter((r) => r.some((v) => v !== ''));
+}
+
+const [header, ...records] = parseCsv(csvText);
+const sample = records.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ''])));
 
 const serviceLd = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: 'Data leads',
   description,
+  serviceType: 'B2B lead lists from UK public records',
   provider: { '@id': `${SITE_URL}/#organization` },
   areaServed: 'GB',
   url: `${SITE_URL}/data-leads/`,
+  offers: [
+    {
+      '@type': 'Offer',
+      name: 'Regional feed',
+      price: '99',
+      priceCurrency: 'GBP',
+      priceSpecification: { '@type': 'UnitPriceSpecification', price: '99', priceCurrency: 'GBP', unitCode: 'MON' },
+    },
+    {
+      '@type': 'Offer',
+      name: 'UK-wide feed',
+      price: '199',
+      priceCurrency: 'GBP',
+      priceSpecification: { '@type': 'UnitPriceSpecification', price: '199', priceCurrency: 'GBP', unitCode: 'MON' },
+    },
+  ],
 };
 ---
 
@@ -43,9 +102,9 @@ const serviceLd = {
       <div class="dl-body">
         <h2 id="how-h">How it works</h2>
         <p>
-          We start with public sources such as government registers, Companies House and the job boards companies publish
-          themselves. We match and compare them, check each company, and give you a list for your city or for the whole UK.
-          The lists are refreshed weekly, so new companies appear as they reach that moment.
+          We start with public sources such as government registers, Companies House, and the job boards companies
+          publish themselves. We match and compare them, check each company, and give you a list for your region or for
+          the whole UK. The lists are refreshed weekly, so new companies appear as they reach that moment.
         </p>
       </div>
     </div>
@@ -54,14 +113,93 @@ const serviceLd = {
   <section class="section dl" aria-labelledby="example-h">
     <div class="wrap">
       <div class="dl-body">
-        <h2 id="example-h">Example: sponsor licence leads</h2>
+        <h2 id="example-h">Example: newly licensed UK sponsor leads</h2>
         <p>
-          For business immigration law firms, OISC advisers and specialist recruiters, we build three weekly trigger lists:
-          newly licensed sponsors, unlicensed employers hiring skilled roles now, and existing sponsors hiring now. Between 2
-          November and 11 December 2026, the Home Office register added 1,519 new Skilled Worker sponsors across the UK, 142
-          of them in the North West.
+          For business immigration law firms, OISC advisers, and specialist recruiters, we deliver a weekly list of newly
+          licensed Skilled Worker sponsors, enriched with live Companies House company numbers, status, incorporation
+          dates, SIC codes, registered addresses, filing status, and active directors. Between 11 and 21 December 2026,
+          the Home Office register added 367 newly licensed Skilled Worker sponsors across the UK, including 148 in London
+          and 35 in the North West.
         </p>
       </div>
+    </div>
+  </section>
+
+  <section class="section dl" aria-labelledby="sample-h">
+    <div class="wrap">
+      <div class="dl-body">
+        <h2 id="sample-h">Sample preview</h2>
+        <p>10 newly licensed sponsors, 11 to 21 December 2026.</p>
+      </div>
+
+      <div class="table-scroll" role="region" aria-labelledby="sample-h" tabindex="0">
+        <table class="sample">
+          <caption class="sr-only">10 newly licensed Skilled Worker sponsors, 11 to 21 December 2026</caption>
+          <thead>
+            <tr>
+              <th scope="col">Company</th>
+              <th scope="col">Town/City</th>
+              <th scope="col">Region</th>
+              <th scope="col">Incorporated</th>
+              <th scope="col">Primary SIC</th>
+              <th scope="col">Active directors</th>
+              <th scope="col">Companies House</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              sample.map((r) => (
+                <tr>
+                  <th scope="row">{r.sponsor_name}</th>
+                  <td>{r.sponsor_town_city}</td>
+                  <td>{r.region}</td>
+                  <td class="nowrap">{r.incorporation_date}</td>
+                  <td class="sic">{r.sic_descriptions.split(';')[0].trim()}</td>
+                  <td class="num">{r.active_directors_count}</td>
+                  <td>
+                    <a href={r.companies_house_url} target="_blank" rel="noopener noreferrer" class="nowrap">
+                      {r.company_number}
+                      <span class="sr-only"> (opens Companies House in a new tab)</span>
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="btn-row dl-download">
+        <a class="btn btn--ghost" href={CSV_PATH} download="preview-10-companies.csv" data-loc="data-leads-sample-csv">
+          Download the 10-company sample (CSV)
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dl" aria-labelledby="pricing-h">
+    <div class="wrap">
+      <div class="dl-body">
+        <h2 id="pricing-h">Pricing</h2>
+      </div>
+      <ul class="plans" role="list">
+        <li class="card plan">
+          <h3>Regional feed</h3>
+          <p class="plan-price">£99<span>/month</span></p>
+          <p>
+            Weekly CSV for one UK region (for example London, North West, West Midlands, or Scotland), delivered every
+            Monday morning.
+          </p>
+        </li>
+        <li class="card plan">
+          <h3>UK-wide feed</h3>
+          <p class="plan-price">£199<span>/month</span></p>
+          <p>
+            Weekly CSV covering every newly licensed Skilled Worker sponsor across the UK, delivered every Monday morning.
+          </p>
+        </li>
+      </ul>
+      <p class="plan-note">No setup fee and cancel any time.</p>
     </div>
   </section>
 
@@ -82,10 +220,10 @@ const serviceLd = {
       <div class="dl-cta">
         <div class="bg-glow" aria-hidden="true"></div>
         <div class="dl-cta-inner">
-          <h2 id="dl-cta-h">Ask for a free 10-company sample for your city</h2>
+          <h2 id="dl-cta-h">Ask for a free 10-company sample for your city or start a weekly feed</h2>
           <p class="lede">
-            Email <a href={`mailto:${COMPANY.email}`} data-loc="data-leads-cta">{COMPANY.email}</a> with your city and the
-            kind of customer you want to reach.
+            Email <a href={`mailto:${COMPANY.email}`} data-loc="data-leads-cta">{COMPANY.email}</a> with your region and
+            the kind of customer you want to reach.
           </p>
         </div>
       </div>
@@ -104,6 +242,110 @@ const serviceLd = {
     margin: 0;
     color: var(--text-muted-strong);
   }
+
+  /* Sample table: scrolls sideways inside its own box so the page never overflows on a phone. */
+  .table-scroll {
+    /* Contains the absolutely positioned screen-reader text in the cells, which would otherwise widen the page. */
+    position: relative;
+    margin-top: 28px;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+  }
+  .table-scroll:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .sample {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  .sample th,
+  .sample td {
+    text-align: left;
+    vertical-align: top;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .sample thead th {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  .sample tbody th {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .sample tbody tr:last-child th,
+  .sample tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .sample td {
+    color: var(--text-muted-strong);
+  }
+  .sample .sic {
+    min-width: 220px;
+  }
+  .sample .num {
+    text-align: right;
+  }
+  .sample a {
+    color: var(--link);
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .dl-download {
+    margin-top: 20px;
+  }
+
+  .plans {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 720px) {
+    .plans {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .plan h3 {
+    margin-top: 0;
+  }
+  .plan p {
+    margin: 0;
+    color: var(--text-muted-strong);
+  }
+  .plan .plan-price {
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 4vw, 2.8rem);
+    line-height: 1.1;
+    color: var(--text);
+    margin: 4px 0 12px;
+  }
+  .plan-price span {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-left: 0.2em;
+  }
+  .plan-note {
+    margin: 20px 0 0;
+    color: var(--text-muted-strong);
+  }
+
   .dl-cta {
     position: relative;
     overflow: hidden;
