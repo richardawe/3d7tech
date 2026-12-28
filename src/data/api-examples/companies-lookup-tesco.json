@@ -1,0 +1,95 @@
+{
+  "count": 1,
+  "companies": [
+    {
+      "country": "GB",
+      "register": "Companies House (UK)",
+      "company_number": "00445790",
+      "name": "TESCO PLC",
+      "previous_names": [
+        "TESCO STORES (HOLDINGS) PUBLIC LIMITED COMPANY",
+        "TESCO STORES (HOLDINGS) LIMITED"
+      ],
+      "status": "active",
+      "status_normalized": "active",
+      "type": "plc",
+      "type_description": "Public limited company",
+      "incorporated_on": "1947-11-27",
+      "registered_on": "1947-11-27",
+      "dissolved_on": null,
+      "address": {
+        "line1": "Tesco House, Shire Park",
+        "line2": "Kestrel Way",
+        "locality": "Welwyn Garden City",
+        "region": null,
+        "postal_code": "AL7 1GA",
+        "country": "United Kingdom"
+      },
+      "address_text": "Tesco House, Shire Park, Kestrel Way, Welwyn Garden City, AL7 1GA, United Kingdom",
+      "postal_code": "AL7 1GA",
+      "locality": "Welwyn Garden City",
+      "industry_codes": [
+        {
+          "scheme": "UK_SIC_2007",
+          "code": "47110",
+          "description": "Retail sale in non-specialised stores with food, beverages or tobacco predominating",
+          "description_language": "en"
+        }
+      ],
+      "industry_primary_code": "47110",
+      "industry_primary_description": "Retail sale in non-specialised stores with food, beverages or tobacco predominating",
+      "employees": null,
+      "website": null,
+      "registry_details": {
+        "jurisdiction": "england-wales",
+        "has_charges": false,
+        "has_insolvency_history": false,
+        "accounts_next_due": "2027-08-26",
+        "accounts_overdue": false,
+        "confirmation_statement_next_due": "2027-07-02",
+        "confirmation_statement_overdue": false,
+        "last_accounts_made_up_to": "2026-02-28"
+      },
+      "officers": [
+        {
+          "name": "TAYLOR, Christopher Jon",
+          "role": "Secretary",
+          "role_code": "secretary",
+          "appointed_on": "2025-04-14",
+          "resigned_on": null,
+          "active": true,
+          "officer_type": "person"
+        },
+        {
+          "name": "BECKER, Wendy Mira",
+          "role": "Director",
+          "role_code": "director",
+          "appointed_on": "2026-11-01",
+          "resigned_on": null,
+          "active": true,
+          "officer_type": "person"
+        }
+      ],
+      "filings": null,
+      "match": {
+        "query": "00445790",
+        "query_type": "number",
+        "type": "exact_number",
+        "rank": 1
+      },
+      "source_url": "https://find-and-update.company-information.service.gov.uk/company/00445790",
+      "api_url": "https://api.company-information.service.gov.uk/company/00445790",
+      "retrieved_at": "2026-12-07T20:43:08.360Z",
+      "data_notice": "Source: Companies House public register. Not endorsed by Companies House.",
+      "warnings": []
+    }
+  ],
+  "not_found": [],
+  "invalid": [],
+  "errors": [],
+  "partial": false,
+  "skipped_inactive": 0,
+  "data_notices": {
+    "GB": "Source: Companies House public register. Not endorsed by Companies House."
+  }
+}

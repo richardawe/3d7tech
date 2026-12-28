@@ -53,8 +53,12 @@ for (const f of files) {
   const text = ext === '.html' ? visibleText(src) + ' ' + metaCopy : src;
   for (const m of text.matchAll(BANNED)) {
     // Prices are allowed only where they are the point: the privacy policy, the data leads page and its
-    // Services teaser.
-    if (m[0] === '£' && (r.startsWith('privacy') || r.startsWith('data-leads') || r.startsWith('services'))) continue;
+    // Services teaser, the Data & APIs pages, and the homepage (its Data & APIs pillar says "pay in £").
+    if (
+      m[0] === '£' &&
+      (r.startsWith('privacy') || r.startsWith('data-leads') || r.startsWith('services') || r.startsWith('apis') || r === 'index.html')
+    )
+      continue;
     if (CASE_SENSITIVE.has(m[0].toUpperCase()) && m[0] !== m[0].toUpperCase()) continue;
     const at = Math.max(0, m.index - 40);
     problems.push(`${r}: banned "${m[0]}" in "...${text.slice(at, m.index + 40).replace(/\s+/g, ' ')}..."`);

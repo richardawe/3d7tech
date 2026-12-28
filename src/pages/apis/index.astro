@@ -1,0 +1,148 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { APIS, EXTRACT_FROM, GATEWAY_URL, KEY_HEADER, MARKETPLACES, PLANS, PLAN_SCOPE } from '../../data/apis';
+import { SITE_URL } from '../../data/company';
+import '../../styles/apis.css';
+
+const crumbs = [{ name: 'APIs', path: '/apis/' }];
+const gbp = (n: number) => `£${n.toLocaleString('en-GB')}`;
+
+const listLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Data & APIs from 3D7 Technologies',
+  itemListElement: APIS.map((a, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: a.name,
+    url: `${SITE_URL}${a.path}`,
+  })),
+};
+---
+
+<Base
+  title="Data & APIs: UK public-data APIs | 3D7 Technologies"
+  description="Four APIs built on UK public records: visa sponsor jobs, UK and Norway company search, Section 106 and CIL, and council spend. Start free, then pay direct."
+  path="/apis/"
+  breadcrumbs={crumbs}
+  jsonLd={[listLd]}
+>
+  <PageHero label="Data & APIs" crumbs={crumbs}>
+    <h1>APIs built on UK public records</h1>
+    <p class="lede">
+      Four live APIs: visa sponsor jobs, UK and Norwegian company records, Section 106 and CIL, and council spending. Start
+      free with 100 calls a month, then pay direct in £.
+    </p>
+    <div class="btn-row hero-ctas">
+      <a class="btn btn--primary" href="#pricing">See pricing</a>
+      <a class="btn btn--ghost" href="/apis/section106/">Section 106 &amp; CIL API</a>
+    </div>
+  </PageHero>
+
+  <section class="section section--rule" aria-labelledby="catalogue-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">The catalogue</p>
+        <h2 id="catalogue-h">Four APIs, <em>one gateway</em></h2>
+        <p class="lede">
+          Every API sits under <code>{GATEWAY_URL}</code> and takes your key in the <code>{KEY_HEADER}</code> header.
+        </p>
+      </div>
+
+      <div class="api-grid">
+        {
+          APIS.map((a) => (
+            <article class={`card api-card${a.featured ? ' api-card--featured' : ''}`} id={a.slug} aria-labelledby={`api-${a.slug}-h`}>
+              <p class="api-tag">{a.tag}</p>
+              <h3 id={`api-${a.slug}-h`}>{a.name}</h3>
+              <p>{a.card}</p>
+              <ul class="endpoints" aria-label="Main endpoints">
+                {a.cardEndpoints.map((e) => (
+                  <li>
+                    <span class="method">GET</span>
+                    {e}
+                  </li>
+                ))}
+              </ul>
+              <div class="api-foot btn-row">
+                <a class={`btn ${a.featured ? 'btn--primary' : 'btn--ghost'}`} href={a.path}>
+                  View the {a.short} API
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" id="pricing" aria-labelledby="pricing-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">Pricing</p>
+        <h2 id="pricing-h">Start free. Pay in <em>£</em> when you need more.</h2>
+        <p class="lede">{PLAN_SCOPE} Pay monthly, or pay for a year up front.</p>
+      </div>
+      <ul class="plans" role="list">
+        {
+          PLANS.map((p) => (
+            <li class={`card plan${p.id === 'starter' ? ' plan--pick' : ''}`}>
+              <h3>{p.name}</h3>
+              <p class="plan-price">
+                {gbp(p.monthly)}
+                {p.id !== 'free' && <span>/month</span>}
+              </p>
+              <p class="plan-alt">{p.id === 'free' ? 'Free every month' : `or ${gbp(p.annual)}/year`}</p>
+              <p class="plan-calls">
+                <b>{p.calls}</b> calls a month, for one API
+              </p>
+              <p class="plan-text">{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="plan-note">
+        Prices are in pounds sterling. To get a free key or buy a plan, open the page of the API you need.
+      </p>
+
+      <div class="bulk-line">
+        <p><strong>Bulk CSV or custom data extract</strong> <span class="muted">from {gbp(EXTRACT_FROM)}, by enquiry</span></p>
+        <a class="btn btn--ghost" href="/apis/section106/#extract">Ask about an extract</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="more-h">
+    <div class="wrap">
+      <h2 id="more-h" class="sr-only">Other ways to get the data</h2>
+      <div class="note-row">
+        <article class="card note-card">
+          <p class="label">Marketplaces</p>
+          <h3>Already use an API marketplace?</h3>
+          <p>The same APIs are listed on these marketplaces:</p>
+          <ul class="markets">{MARKETPLACES.map((m) => <li>{m}</li>)}</ul>
+          <p><code>3d7tech.com/apis/</code> is where you buy direct from us, in £.</p>
+        </article>
+
+        <article class="card note-card">
+          <p class="label">Data leads</p>
+          <h3>Want a ready-made list instead?</h3>
+          <p>
+            Weekly customer lead lists built from UK public records, so you can reach businesses at the moment they may need
+            you. We start with newly licensed UK visa sponsors, from £99/month.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="/data-leads/">See Data leads</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-ctas {
+    margin-top: 28px;
+  }
+</style>

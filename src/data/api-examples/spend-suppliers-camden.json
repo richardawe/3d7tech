@@ -1,0 +1,41 @@
+{
+  "data_notice": "Contains public sector information licensed under the Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), from spending files published by London Borough of Camden. Each payment's source_url is the published file it came from. Data has been normalised by this API. Company fields (company_number, company_name): Source: Companies House public register. Not endorsed by Companies House.",
+  "count": 5,
+  "total": 3843,
+  "limit": 5,
+  "offset": 0,
+  "next_offset": 5,
+  "truncated": false,
+  "suppliers": [
+    {
+      "supplier_key": "hmrc central payroll",
+      "supplier_name": "HMRC CENTRAL PAYROLL",
+      "company_number": null,
+      "company_name": null,
+      "match_method": "public_body",
+      "payment_count": 15,
+      "total_gbp": 119494850.83,
+      "council_count": 1,
+      "councils": [
+        "camden"
+      ],
+      "first_payment_date": "2025-04-25",
+      "last_payment_date": "2026-04-15"
+    },
+    {
+      "supplier_key": "acciona industrial sa",
+      "supplier_name": "ACCIONA INDUSTRIAL SA",
+      "company_number": null,
+      "company_name": null,
+      "match_method": "unmatched",
+      "payment_count": 5,
+      "total_gbp": 67778236.86,
+      "council_count": 1,
+      "councils": [
+        "camden"
+      ],
+      "first_payment_date": "2026-06-10",
+      "last_payment_date": "2026-11-23"
+    }
+  ]
+}

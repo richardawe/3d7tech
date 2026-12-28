@@ -1,0 +1,105 @@
+{
+  "snapshot_updated_at": "2026-12-28T06:01:14.528Z",
+  "count": 2,
+  "total_matches": 2,
+  "truncated": true,
+  "jobs": [
+    {
+      "id": "greenhouse:deliveroo:8512600",
+      "title": "Senior Security Engineer, Proactive Security",
+      "company": "Deliveroo",
+      "company_slug": "deliveroo",
+      "ats": "greenhouse",
+      "location": "London, United Kingdom - Deliveroo",
+      "country": "GB",
+      "remote": false,
+      "posted_at": "2026-12-24T16:40:11.000Z",
+      "updated_at": "2026-12-24T16:40:41.000Z",
+      "apply_url": "https://job-boards.greenhouse.io/deliveroo/jobs/8512600",
+      "job_url": "https://job-boards.greenhouse.io/deliveroo/jobs/8512600",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_source": null,
+      "department": "Product Security (Information Security)",
+      "team": null,
+      "employment_type": null,
+      "visa_sponsor": true,
+      "sponsor_name_matched": "Roofoods Ltd t/a Deliveroo",
+      "sponsor_route": "Global Business Mobility: Senior or Specialist Worker; Skilled Worker",
+      "sponsor_rating": "Worker (A rating)",
+      "sponsor_source": "gov.uk Register of licensed sponsors: workers",
+      "sponsor_register_date": "2026-12-04",
+      "company_number": "08167130",
+      "company_status": "active",
+      "sic_codes": [
+        "63120"
+      ],
+      "incorporated_on": "2012-08-03",
+      "scraped_at": "2026-12-28T06:00:47.734Z"
+    },
+    {
+      "id": "greenhouse:graphcore:8990212002",
+      "title": "Senior Software Engineer (ML QA)",
+      "company": "Graphcore",
+      "company_slug": "graphcore",
+      "ats": "greenhouse",
+      "location": "London, UK",
+      "country": "GB",
+      "remote": false,
+      "posted_at": "2026-12-17T09:18:53.000Z",
+      "updated_at": "2026-12-17T09:18:53.000Z",
+      "apply_url": "https://job-boards.greenhouse.io/graphcore/jobs/8990212002",
+      "job_url": "https://job-boards.greenhouse.io/graphcore/jobs/8990212002",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_source": null,
+      "department": "Software Ops",
+      "team": null,
+      "employment_type": null,
+      "visa_sponsor": true,
+      "sponsor_name_matched": "Graphcore Limited",
+      "sponsor_route": "Global Business Mobility: Senior or Specialist Worker; Skilled Worker",
+      "sponsor_rating": "Worker (A rating)",
+      "sponsor_source": "gov.uk Register of licensed sponsors: workers",
+      "sponsor_register_date": "2026-12-04",
+      "company_number": "10185006",
+      "company_status": "active",
+      "sic_codes": [
+        "62090"
+      ],
+      "incorporated_on": "2016-05-17",
+      "scraped_at": "2026-12-28T06:00:45.588Z"
+    }
+  ],
+  "data_notice": "Job postings come from public Greenhouse, Lever and Ashby job boards; job content belongs to the employers. visa_sponsor means the employer's name matched an organisation on the gov.uk Register of licensed sponsors: workers on sponsor_register_date. A sponsor licence does not mean the specific role is eligible for sponsorship. Contains public sector information licensed under the Open Government Licence v3.0 (Register of licensed sponsors: workers, UK Home Office). Company fields (company_number, company_status, sic_codes, incorporated_on): Source: Companies House public register. Not endorsed by Companies House.",
+  "sources": [
+    {
+      "name": "Register of licensed sponsors: workers",
+      "publisher": "UK Home Office",
+      "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers",
+      "licence": "Open Government Licence v3.0",
+      "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "notice": "Contains public sector information licensed under the Open Government Licence v3.0 (Register of licensed sponsors: workers, UK Home Office)."
+    },
+    {
+      "name": "Companies House public register",
+      "publisher": "Companies House",
+      "url": "https://developer.company-information.service.gov.uk/",
+      "licence": "Companies House public register terms (not OGL)",
+      "licence_url": null,
+      "notice": "Source: Companies House public register. Not endorsed by Companies House. Companies House imposes no rules or requirements on how the information on the public register is used."
+    },
+    {
+      "name": "StoreSignal ATS job boards directory",
+      "publisher": "StoreSignal",
+      "url": "https://github.com/storesignalhq/ats-job-boards",
+      "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "notice": "Board list derived from the StoreSignal ATS job boards directory (CC BY 4.0); re-validated by the jobs Actor."
+    }
+  ]
+}

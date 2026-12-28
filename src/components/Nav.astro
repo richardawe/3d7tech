@@ -9,12 +9,15 @@ const { path } = Astro.props;
 
 const links = [
   { href: '/services/', label: 'Services' },
+  { href: '/apis/', label: 'Data & APIs' },
   { href: '/work/', label: 'Work' },
   { href: '/readiness-check/', label: 'Readiness check' },
   { href: '/ai-plan/', label: 'AI plan' },
   { href: '/about/', label: 'About' },
   { href: '/contact/', label: 'Contact' },
 ];
+// Data & APIs stays current on every /apis/ page (catalogue, product pages and the claim page).
+const isCurrent = (href: string) => path === href || (href === '/apis/' && path.startsWith('/apis/'));
 ---
 
 <header class="nav">
@@ -27,7 +30,7 @@ const links = [
         {
           links.map((l) => (
             <li>
-              <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>
+              <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>
                 {l.label}
               </a>
             </li>
@@ -172,6 +175,17 @@ const links = [
     text-decoration: none;
     font-size: 0.95rem;
     border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+  /* Seven links plus the toggle and button need a little less padding between 1024px and 1279px. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .nav-inner {
+      gap: 14px;
+    }
+    .nav-links a:not(.btn) {
+      padding: 0 9px;
+      font-size: 0.9rem;
+    }
   }
   .nav-links a:not(.btn):hover,
   .nav-links a[aria-current='page'] {

@@ -8,6 +8,7 @@ import Faq from '../components/Faq.astro';
 import EndCta from '../components/EndCta.astro';
 import { COMPANY, SERVICE_STEPS, FAQS, PRODUCTS, productCountTitle } from '../data/company';
 import { faqLd } from '../lib/schema';
+import { APIS } from '../data/apis';
 
 const stalls = [
   {
@@ -38,8 +39,8 @@ const websiteLd = {
 ---
 
 <Base
-  title="AI transformation and change management | 3D7 Technologies"
-  description="AI transformation your team actually uses. We plan AI adoption, redesign the work, train your staff and build the agents and integrations that make it stick."
+  title="AI transformation, change management and UK data APIs | 3D7"
+  description="AI transformation your team actually uses, and UK public-data APIs your systems can call. We plan AI adoption, train your staff and build the integrations."
   path="/"
   jsonLd={[websiteLd, faqLd(FAQS)]}
 >
@@ -47,12 +48,16 @@ const websiteLd = {
     <div class="bg-grid" aria-hidden="true"></div>
     <div class="bg-glow" aria-hidden="true"></div>
     <div class="wrap hero-inner">
-      <p class="label">AI transformation and change management</p>
-      <h1>AI transformation your team <em>actually uses</em>.</h1>
-      <p class="lede">{COMPANY.summary}</p>
+      <p class="label">AI transformation, change management and UK public data</p>
+      <h1>AI transformation your team <em>actually uses</em>. UK data your systems can call.</h1>
+      <p class="lede">{COMPANY.summary} We also sell APIs and lead lists built from UK public records.</p>
+      <ul class="hero-pillars" aria-label="What we do">
+        <li><span class="dot dot--lime" aria-hidden="true"></span>Consultancy</li>
+        <li><span class="dot dot--sky" aria-hidden="true"></span>Data &amp; APIs</li>
+      </ul>
       <div class="btn-row hero-ctas">
         <a class="btn btn--primary" href="/readiness-check/">Take the free readiness check</a>
-        <a class="btn btn--ghost" href="/ai-plan/">Get a free AI plan for your business</a>
+        <a class="btn btn--ghost" href="/apis/">See Data &amp; APIs</a>
         <a class="text-link" href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="hero">Book a call</a>
       </div>
       <ul class="trust" aria-label="About 3D7">
@@ -60,6 +65,60 @@ const websiteLd = {
         <li>{COMPANY.reach}</li>
         <li>Products in production: <strong>{PRODUCTS.length}</strong></li>
       </ul>
+    </div>
+  </section>
+
+  <section class="section section--rule" aria-labelledby="pillars-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">What we do</p>
+        <h2 id="pillars-h">Two ways we <em>work with you</em></h2>
+        <p class="lede">Consultancy for teams adopting AI. Data and APIs for teams that need UK public records in their own tools.</p>
+      </div>
+      <div class="pillars">
+        <article class="card pillar pillar--consult" aria-labelledby="pillar-consult-h">
+          <p class="pillar-kicker">Consultancy</p>
+          <h3 id="pillar-consult-h">AI transformation and change management</h3>
+          <p>
+            We plan the adoption, analyse and redesign the work, train your people and build the tools. Six workstreams, run
+            in the order your business needs them.
+          </p>
+          <ul class="pillar-list">
+            <li><b>01</b>Strategy and roadmap</li>
+            <li><b>02</b>Process analysis and process redesign</li>
+            <li><b>03</b>Change transformation and governance</li>
+            <li><b>04</b>Build and integrate: agents, MCP and API integrations</li>
+          </ul>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="/readiness-check/">Take the free readiness check</a>
+            <a class="btn btn--ghost" href="/ai-plan/">Get a free AI plan</a>
+            <a class="text-link" href={COMPANY.calendly} target="_blank" rel="noopener" data-loc="pillar">Book a call</a>
+          </div>
+        </article>
+
+        <article class="card pillar pillar--data" aria-labelledby="pillar-data-h">
+          <p class="pillar-kicker">Data &amp; APIs</p>
+          <h3 id="pillar-data-h">UK public-data APIs and lead lists</h3>
+          <p>
+            Four live APIs built on UK public records (and Norwegian company records), plus weekly lead lists for sales teams.
+            Start free with 100 calls a month and pay in £ as you grow.
+          </p>
+          <ul class="pillar-list">
+            {
+              APIS.map((a, i) => (
+                <li>
+                  <b>{String(i + 1).padStart(2, '0')}</b>
+                  <a href={a.path}>{a.short}</a>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="/apis/">See the API catalogue</a>
+            <a class="btn btn--ghost" href="/data-leads/">Data leads</a>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -184,8 +243,8 @@ const websiteLd = {
     position: relative;
   }
   .hero h1 {
-    max-width: 980px;
-    font-size: clamp(2.8rem, 7.6vw, 6rem);
+    max-width: 1000px;
+    font-size: clamp(2.6rem, 6vw, 5rem);
   }
   .hero-ctas {
     margin-top: 32px;
@@ -254,6 +313,123 @@ const websiteLd = {
     color: var(--lime-text);
     font-weight: 500;
     margin-left: 0.4em;
+  }
+  .hero-pillars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hero-pillars li {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 6px 14px;
+    color: var(--text-muted-strong);
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: 1px;
+  }
+  .dot--lime {
+    background: var(--brand-lime);
+  }
+  .dot--sky {
+    background: var(--brand-sky);
+  }
+  .pillars {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 880px) {
+    .pillars {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pillar {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(28px, 4vw, 48px);
+    border-radius: 28px;
+  }
+  .pillar::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: 3px;
+  }
+  .pillar--consult::before {
+    background: var(--brand-lime);
+  }
+  .pillar--data::before {
+    background: var(--brand-sky);
+  }
+  .pillar h3 {
+    font-size: clamp(2rem, 3.4vw, 2.6rem);
+    margin-bottom: 0.4em;
+  }
+  .pillar > p {
+    color: var(--text-muted-strong);
+    max-width: 520px;
+  }
+  .pillar-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 0 0 18px;
+  }
+  .pillar--consult .pillar-kicker {
+    color: var(--lime-text);
+  }
+  .pillar--data .pillar-kicker {
+    color: var(--link);
+  }
+  .pillar-list {
+    list-style: none;
+    margin: 4px 0 28px;
+    padding: 0;
+    width: 100%;
+    border-top: 1px solid var(--hairline);
+  }
+  .pillar-list li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 0.98rem;
+    display: flex;
+    gap: 14px;
+  }
+  .pillar-list a {
+    color: var(--text);
+  }
+  .pillar-list a:hover {
+    color: var(--lime-text);
+  }
+  .pillar-list b {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    padding-top: 0.2em;
+    min-width: 2ch;
+  }
+  .pillar .btn-row {
+    margin-top: auto;
   }
   .stall h3 {
     font-size: 1.5rem;

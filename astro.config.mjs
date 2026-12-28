@@ -16,7 +16,8 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      filter: (page) => !page.includes('/404'),
+      // /apis/claim/ is a private, noindex page for buyers returning from Stripe Checkout.
+      filter: (page) => !page.includes('/404') && !page.includes('/apis/claim/'),
       // lastmod is the build date: every deploy rebuilds the whole site from main.
       serialize: (item) => ({ ...item, lastmod: buildDate }),
     }),

@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ClaimKey from '../../islands/ClaimKey';
+import { COMPANY } from '../../data/company';
+import '../../styles/apis.css';
+
+const crumbs = [
+  { name: 'APIs', path: '/apis/' },
+  { name: 'Collect your key', path: '/apis/claim/' },
+];
+---
+
+<Base
+  title="Collect your API key | Data & APIs | 3D7 Technologies"
+  description="Collect the API key for the plan you bought. This private page is for buyers returning from Stripe Checkout, and it shows each new key once, then never again."
+  path="/apis/claim/"
+  noindex
+>
+  {/*
+    Runs while the page is parsed, before the analytics loader: keep the Checkout Session id in
+    memory and remove it from the address bar, so it never reaches analytics, history or a shared link.
+  */}
+  <script is:inline>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var id = params.get('session_id');
+        // sessionStorage (this tab only) lets a reload try again; it is cleared once the key is shown.
+        if (id) sessionStorage.setItem('3d7_claim_session', id);
+        else id = sessionStorage.getItem('3d7_claim_session');
+        if (id) window.__3d7ClaimSession = id;
+        if (window.location.search) window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+      } catch (e) {
+        /* ignore */
+      }
+    })();
+  </script>
+  <PageHero label="Data & APIs" crumbs={crumbs}>
+    <h1>Collect your API key</h1>
+    <p class="lede">
+      Thank you for your order. Your key is shown here once. Copy it and keep it somewhere safe, such as a password
+      manager or your app's secret store.
+    </p>
+  </PageHero>
+
+  <section class="section" aria-label="Your key">
+    <div class="wrap claim-wrap">
+      <ClaimKey client:load contactEmail={COMPANY.email} />
+      <noscript>
+        <p class="form-error">This page needs JavaScript to collect your key. Please turn it on and reload the page.</p>
+      </noscript>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .claim-wrap {
+    max-width: 860px;
+  }
+</style>

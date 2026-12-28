@@ -1,0 +1,33 @@
+{
+  "data": [
+    {
+      "ifs_total_id": "a76391401d057df4",
+      "council_id": "E08000035",
+      "council_name": "Leeds City Council",
+      "role": "lpa",
+      "reporting_year": "2024/25",
+      "levy": "s106",
+      "metric": "allocated",
+      "amount_gbp": 1193483.8,
+      "units": null,
+      "confidence": "high",
+      "extraction": "schedule2_label",
+      "source_locator": "table 2 row 9",
+      "label_text": "e | the total amount of money (received under any planning obligations) which was allocated but not spent during the reporting year for funding infrastructure; |",
+      "amount_text": "£1,193,483.80",
+      "source_id": "25f2ceff0e06818c",
+      "source_url": "https://www.leeds.gov.uk/planning/community-infrastructure-levy/infrastructure-funding-statement",
+      "source_kind": "council_html",
+      "notes": null
+    }
+  ],
+  "pagination": {
+    "limit": 2,
+    "offset": 0,
+    "returned": 1,
+    "has_more": false
+  },
+  "include_low_confidence": false,
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0. Council documents remain the copyright of the publishing council; source URLs are given per record.",
+  "snapshot_built_at": "2026-12-25T11:45:50Z"
+}

@@ -29,6 +29,10 @@ const year = new Date().getFullYear();
             ))
           }
           <li><a href="/ai-concierge/">AI Concierge</a></li>
+        </ul>
+        <h2 class="footer-h footer-h--gap">Data &amp; APIs</h2>
+        <ul>
+          <li><a href="/apis/">APIs</a><span class="footer-new">New</span></li>
           <li><a href="/data-leads/">Data leads</a></li>
         </ul>
       </div>
@@ -133,6 +137,18 @@ const year = new Date().getFullYear();
     font: inherit;
     font-size: 0.95rem;
     cursor: pointer;
+  }
+  .footer-new {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+    background: var(--accent);
+    border-radius: var(--radius-pill);
+    padding: 2px 7px;
+    margin-left: 6px;
+    vertical-align: 2px;
   }
   .footer-base {
     margin-top: 48px;

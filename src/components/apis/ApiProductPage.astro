@@ -1,0 +1,166 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../PageHero.astro';
+import CodeExample from './CodeExample.astro';
+import ApiPricing from '../../islands/ApiPricing';
+import ExtractForm from '../../islands/ExtractForm';
+import { APIS, EXTRACT_FROM, GATEWAY_URL, KEY_HEADER, PLANS, PLAN_SCOPE, apiBySlug, type ApiSlug } from '../../data/apis';
+import { SITE_URL } from '../../data/company';
+import '../../styles/apis.css';
+
+interface Props {
+  slug: ApiSlug;
+}
+const api = apiBySlug(Astro.props.slug);
+const crumbs = [
+  { name: 'APIs', path: '/apis/' },
+  { name: api.short, path: api.path },
+];
+const datasetOptions = [
+  ...APIS.map((a) => ({ value: a.slug, label: a.short })),
+  { value: 'other', label: 'Other, or not sure yet' },
+];
+
+const hasResponses = api.examples.some((e) => e.response !== undefined);
+
+const productLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebAPI',
+  name: `${api.name} API`,
+  description: api.description,
+  url: `${SITE_URL}${api.path}`,
+  documentation: `${SITE_URL}${api.path}#endpoints`,
+  provider: { '@id': `${SITE_URL}/#organization` },
+};
+---
+
+<Base title={api.title} description={api.description} path={api.path} breadcrumbs={crumbs} jsonLd={[productLd]}>
+  <PageHero label="Data & APIs" crumbs={crumbs}>
+    <h1>{api.h1}</h1>
+    <p class="lede">{api.lede}</p>
+    <div class="btn-row hero-ctas">
+      <a class="btn btn--primary" href="#pricing">Get a free API key</a>
+      <a class="btn btn--ghost" href="#endpoints">See the endpoints</a>
+    </div>
+  </PageHero>
+
+  <section class="section section--rule" aria-labelledby="covers-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">What it covers</p>
+        <h2 id="covers-h" set:html={api.coversHeading} />
+      </div>
+      <div class="facts">
+        {
+          api.facts.map((f) => (
+            <article class="card fact">
+              <h3>{f.title}</h3>
+              {f.paras.map((p) => (
+                <p>{p}</p>
+              ))}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" id="endpoints" aria-labelledby="endpoints-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">Endpoints</p>
+        <h2 id="endpoints-h" set:html={api.endpointsHeading} />
+        <p class="base-url">
+          Base URL <code>{GATEWAY_URL}</code>. Send your key in the <code>{KEY_HEADER}</code> header. Every endpoint is a
+          GET request.
+        </p>
+      </div>
+      <div class="endpoint-table">
+        {
+          api.endpoints.map((e) => (
+            <div class="endpoint-row">
+              <code>
+                <span class="method">GET</span>
+                {e.path}
+              </code>
+              <p>{e.summary}</p>
+            </div>
+          ))
+        }
+      </div>
+      <div class="params">
+        {
+          api.params.map((group) => (
+            <>
+              <h3>{group.heading}</h3>
+              <dl class="param-list">
+                {group.items.map((p) => (
+                  <div>
+                    <dt>{p.name}</dt>
+                    <dd>{p.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" id="examples" aria-labelledby="examples-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">Examples</p>
+        {
+          hasResponses ? (
+            <h2 id="examples-h">
+              Real requests, <em>real responses</em>
+            </h2>
+          ) : (
+            <h2 id="examples-h">
+              Example <em>requests</em>
+            </h2>
+          )
+        }
+        <p class="lede">{api.examplesLede}</p>
+      </div>
+      {api.examples.map((ex) => <CodeExample example={ex} />)}
+    </div>
+  </section>
+
+  <section class="section section--rule" id="pricing" aria-labelledby="pricing-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">Pricing</p>
+        <h2 id="pricing-h">Start free. Pay in <em>£</em> when you need more.</h2>
+        <p class="lede">{PLAN_SCOPE}</p>
+      </div>
+      <ApiPricing client:visible api={api.slug} apiName={api.name} plans={PLANS.map((p) => ({ ...p }))} scope={PLAN_SCOPE} />
+    </div>
+  </section>
+
+  <section class="section" id="extract" aria-labelledby="extract-h">
+    <div class="wrap">
+      <div class="enquiry">
+        <div class="enquiry-intro">
+          <p class="label">Bulk CSV</p>
+          <h2 id="extract-h">Bulk CSV or a custom <em>data extract</em></h2>
+          <p class="enquiry-price">from £{EXTRACT_FROM} <span>by enquiry</span></p>
+          <p>
+            Need a whole dataset, a set of records or a custom cut as a CSV file? Tell us what you need and we will reply with
+            a quote.
+          </p>
+          <p>This works for any of our four APIs, not only {api.short}.</p>
+        </div>
+        <ExtractForm client:visible selected={api.slug} options={datasetOptions} placeholder={api.extractPlaceholder} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-ctas {
+    margin-top: 28px;
+  }
+</style>

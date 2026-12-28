@@ -1,0 +1,465 @@
+/* Data & APIs storefront: catalogue, product pages, pricing islands and the claim page.
+   Ported from the approved mock-up. Uses the tokens in tokens.css only. */
+
+/* One shrinkable column on phones, so wide content (endpoint paths, code) scrolls inside its box
+   instead of widening the page. Wider layouts override this below. */
+.api-grid,
+.note-row,
+.plans,
+.facts,
+.enquiry,
+.form-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Catalogue */
+@media (min-width: 880px) {
+  .api-grid,
+  .note-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.api-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.api-card h3 {
+  font-size: clamp(1.7rem, 2.6vw, 2.1rem);
+  margin-bottom: 0.35em;
+}
+.api-card > p {
+  color: var(--text-muted-strong);
+}
+.api-tag {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--link);
+  margin: 0 0 14px;
+}
+.api-card--featured {
+  border-color: var(--accent-border);
+}
+.api-card--featured .api-tag {
+  color: var(--lime-text);
+}
+.endpoints {
+  list-style: none;
+  margin: 4px 0 24px;
+  padding: 14px 16px;
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+.endpoints li {
+  white-space: nowrap;
+  padding: 3px 0;
+  color: var(--text);
+}
+.method {
+  display: inline-block;
+  min-width: 3.4ch;
+  color: var(--lime-text);
+  margin-right: 0.8ch;
+}
+.api-foot {
+  margin-top: auto;
+}
+.base-url {
+  margin: 0 0 24px;
+  color: var(--text-muted-strong);
+}
+.base-url code,
+.section-head code {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.note-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.note-card h3 {
+  font-size: 1.7rem;
+}
+.note-card p {
+  color: var(--text-muted-strong);
+}
+.note-card .btn-row {
+  margin-top: auto;
+}
+.markets {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.markets li {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  color: var(--text-muted-strong);
+}
+.bulk-line {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 20px clamp(20px, 3vw, 32px);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+}
+.bulk-line p {
+  margin: 0;
+}
+.bulk-line strong {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.5rem;
+}
+
+/* Pricing */
+.plans {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 880px) {
+  .plans {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.plan {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+  min-width: 0;
+}
+.plan h3 {
+  margin: 0 0 4px;
+}
+.plan p {
+  margin: 0;
+  color: var(--text-muted-strong);
+}
+.plan .plan-price {
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 4vw, 2.8rem);
+  line-height: 1.1;
+  color: var(--text);
+  margin: 4px 0 6px;
+}
+.plan-price span {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-left: 0.2em;
+}
+.plan .plan-alt {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  min-height: 1.5em;
+}
+.plan .plan-calls {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  padding: 12px 0;
+  margin: 0 0 20px;
+}
+.plan-calls b {
+  color: var(--lime-text);
+  font-weight: 500;
+}
+.plan .plan-text {
+  margin-bottom: 24px;
+}
+.plan .btn {
+  margin-top: auto;
+}
+.plan--pick {
+  border-color: var(--accent-border);
+}
+.plan-note {
+  margin: 20px 0 0;
+  color: var(--text-muted-strong);
+  font-size: 0.95rem;
+}
+.plan-email {
+  max-width: 460px;
+}
+.billing {
+  display: inline-flex;
+  padding: 4px;
+  margin: 0 0 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+.billing button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.billing button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* A key shown once (free key and claim page) */
+.key-box {
+  margin: 20px 0 0;
+  padding: clamp(18px, 3vw, 28px);
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-card);
+}
+.key-box h3 {
+  font-size: 1.5rem;
+}
+.key-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0 16px;
+}
+.key-value {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.key-warning {
+  color: var(--ember-text);
+  font-weight: 500;
+}
+.status-line {
+  color: var(--text-muted-strong);
+}
+
+/* Product page */
+@media (min-width: 880px) {
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.fact h3 {
+  font-size: 1.55rem;
+}
+.fact p {
+  color: var(--text-muted-strong);
+  margin: 0;
+}
+.fact p + p {
+  margin-top: 0.8em;
+}
+.endpoint-table {
+  border-top: 1px solid var(--hairline);
+}
+.endpoint-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+@media (min-width: 880px) {
+  .endpoint-row {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+.endpoint-row code {
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.endpoint-row p {
+  margin: 0;
+  color: var(--text-muted-strong);
+  font-size: 0.98rem;
+}
+.params {
+  margin-top: 40px;
+}
+.params h3 {
+  font-size: 1.5rem;
+}
+.param-list {
+  margin: 0 0 24px;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+.param-list div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px 24px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+@media (min-width: 880px) {
+  .param-list div {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.45fr);
+  }
+}
+.param-list dt {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+.param-list dd {
+  margin: 0;
+  color: var(--text-muted-strong);
+  font-size: 0.98rem;
+}
+
+.example + .example {
+  margin-top: 48px;
+}
+.example h3 {
+  font-size: 1.6rem;
+}
+.example > p {
+  color: var(--text-muted-strong);
+  max-width: 760px;
+}
+.example .example-note {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+.code {
+  margin: 0 0 12px;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+}
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  position: sticky;
+  left: 0;
+}
+.code pre {
+  margin: 0;
+  padding: 16px 18px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre;
+  tab-size: 2;
+}
+/* JSON responses wrap long lines; curl requests keep white-space: pre */
+.code--response pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.field-list {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--text-muted-strong);
+}
+.field-list li {
+  margin-bottom: 0.3em;
+}
+.field-list code {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* Enquiry form */
+.enquiry {
+  gap: clamp(24px, 4vw, 56px);
+}
+@media (min-width: 960px) {
+  .enquiry {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+.enquiry-intro p {
+  color: var(--text-muted-strong);
+}
+.enquiry-price {
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 4vw, 2.8rem);
+  line-height: 1.1;
+  margin: 0 0 16px;
+  color: var(--text) !important;
+}
+.enquiry-price span {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+.form-grid {
+  gap: 0 16px;
+}
+@media (min-width: 640px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .form-grid .field--full {
+    grid-column: 1 / -1;
+  }
+}
+.form-note {
+  font-size: 0.92rem;
+  color: var(--text-muted-strong);
+  margin: 0 0 16px;
+}
+.form-ok {
+  color: var(--lime-text);
+  font-size: 0.95rem;
+}
