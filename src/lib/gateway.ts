@@ -1,11 +1,9 @@
-// Browser calls to the API gateway at api.3d7tech.com (free keys, Stripe Checkout, one-time key claim).
+// Browser calls to the API gateway at api.3d7tech.com. During the launch month only free keys are issued;
+// billing (checkout and key claim) is off at the gateway and the site does not call it.
 // No secrets here: these endpoints are public and the gateway allows CORS from https://3d7tech.com.
 // Raw keys are never logged, stored, put in a URL or sent to analytics.
 
 import { GATEWAY_URL, type ApiSlug } from './gateway-config';
-
-export type Interval = 'monthly' | 'annual';
-export type PaidPlan = 'starter' | 'pro';
 
 export interface GatewayResult<T> {
   ok: boolean;
@@ -61,46 +59,7 @@ export async function requestFreeKey(email: string, api: ApiSlug): Promise<{ key
   if (r.status === 409 || r.code === 'already_issued')
     return { error: 'A free key for this API has already been issued to this email address. We cannot show it again. If you have lost it, email us.' };
   if (r.code === 'invalid_email') return { error: 'Please enter a valid email address.' };
+  if (r.code === 'invalid_api') return { error: 'We could not tell which API this key is for. Please reload the page and try again.' };
   if (r.status === 429) return { error: RATE };
   return { error: GENERIC };
-}
-
-export async function startCheckout(
-  email: string,
-  api: ApiSlug,
-  plan: PaidPlan,
-  interval: Interval,
-): Promise<{ url?: string; error?: string }> {
-  const r = await post<{ checkout_url?: unknown }>('/v1/billing/checkout', { email, api, plan, interval });
-  const url = r.data?.checkout_url;
-  if (r.ok && typeof url === 'string') {
-    // Only follow an https link to Stripe Checkout.
-    try {
-      const u = new URL(url);
-      if (u.protocol === 'https:' && (u.hostname === 'checkout.stripe.com' || u.hostname.endsWith('.stripe.com'))) return { url: u.href };
-    } catch {
-      /* fall through */
-    }
-    return { error: GENERIC };
-  }
-  if (r.status === 0) return { error: NETWORK };
-  if (r.code === 'invalid_email') return { error: 'Please enter a valid email address.' };
-  if (r.status === 429) return { error: RATE };
-  if (r.status === 503 || r.code === 'not_configured')
-    return { error: 'Online payment is not switched on yet. Please email us and we will set up your plan.' };
-  if (r.status === 502) return { error: 'The payment provider did not respond. Please try again in a minute.' };
-  return { error: GENERIC };
-}
-
-export type ClaimError = 'missing' | 'gone' | 'network' | 'other';
-
-export async function claimKey(sessionId: string): Promise<{ key?: string; api?: string; error?: ClaimError }> {
-  const r = await post<{ api_key?: unknown; api?: unknown }>('/v1/billing/claim', { session_id: sessionId });
-  if (r.ok && typeof r.data?.api_key === 'string' && r.data.api_key) {
-    return { key: r.data.api_key, api: typeof r.data.api === 'string' ? r.data.api : undefined };
-  }
-  if (r.status === 0) return { error: 'network' };
-  if (r.status === 404 || r.status === 410) return { error: 'gone' };
-  if (r.status === 400 && r.code === 'invalid_session_id') return { error: 'missing' };
-  return { error: 'other' };
 }

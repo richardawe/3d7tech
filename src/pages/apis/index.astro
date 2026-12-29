@@ -1,7 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
-import { APIS, EXTRACT_FROM, GATEWAY_URL, KEY_HEADER, MARKETPLACES, PLANS, PLAN_SCOPE } from '../../data/apis';
+import {
+  APIS,
+  EXTRACT_FROM,
+  GATEWAY_URL,
+  KEY_HEADER,
+  LAUNCH_CALLS,
+  LAUNCH_LINE,
+  MARKETPLACES,
+  PAID_FROM,
+  PLANS,
+  PLAN_SCOPE,
+} from '../../data/apis';
 import { SITE_URL } from '../../data/company';
 import '../../styles/apis.css';
 
@@ -23,7 +34,7 @@ const listLd = {
 
 <Base
   title="Data & APIs: UK public-data APIs | 3D7 Technologies"
-  description="Four APIs built on UK public records: visa sponsor jobs, UK and Norway company search, Section 106 and CIL, and council spend. Start free, then pay direct."
+  description="Four APIs built on UK public records: visa sponsor jobs, UK and Norway company search, Section 106 and CIL, and council spend. Free keys in the launch month."
   path="/apis/"
   breadcrumbs={crumbs}
   jsonLd={[listLd]}
@@ -31,8 +42,8 @@ const listLd = {
   <PageHero label="Data & APIs" crumbs={crumbs}>
     <h1>APIs built on UK public records</h1>
     <p class="lede">
-      Four live APIs: visa sponsor jobs, UK and Norwegian company records, Section 106 and CIL, and council spending. Start
-      free with 100 calls a month, then pay direct in £.
+      Four live APIs: visa sponsor jobs, UK and Norwegian company records, Section 106 and CIL, and council spending. Keys
+      are free during the launch month, with {LAUNCH_CALLS} calls a month per API. Paid plans in £ start on {PAID_FROM}.
     </p>
     <div class="btn-row hero-ctas">
       <a class="btn btn--primary" href="#pricing">See pricing</a>
@@ -81,21 +92,25 @@ const listLd = {
     <div class="wrap">
       <div class="section-head">
         <p class="label">Pricing</p>
-        <h2 id="pricing-h">Start free. Pay in <em>£</em> when you need more.</h2>
-        <p class="lede">{PLAN_SCOPE} Pay monthly, or pay for a year up front.</p>
+        <h2 id="pricing-h">Free during the launch <em>month</em></h2>
+        <p class="lede">
+          {LAUNCH_LINE}. Until then every free key gets {LAUNCH_CALLS} calls a month per API, and the prices below do not
+          apply. {PLAN_SCOPE} From {PAID_FROM} you can pay monthly, or pay for a year up front.
+        </p>
       </div>
       <ul class="plans" role="list">
         {
           PLANS.map((p) => (
             <li class={`card plan${p.id === 'starter' ? ' plan--pick' : ''}`}>
               <h3>{p.name}</h3>
+              <p class="plan-launch">{LAUNCH_LINE}</p>
               <p class="plan-price">
                 {gbp(p.monthly)}
                 {p.id !== 'free' && <span>/month</span>}
               </p>
-              <p class="plan-alt">{p.id === 'free' ? 'Free every month' : `or ${gbp(p.annual)}/year`}</p>
+              <p class="plan-alt">{p.id === 'free' ? 'Free every month' : `from ${PAID_FROM}, or ${gbp(p.annual)}/year`}</p>
               <p class="plan-calls">
-                <b>{p.calls}</b> calls a month, for one API
+                <b>{p.calls}</b> calls a month, for one API, from {PAID_FROM}
               </p>
               <p class="plan-text">{p.text}</p>
             </li>
@@ -103,7 +118,8 @@ const listLd = {
         }
       </ul>
       <p class="plan-note">
-        Prices are in pounds sterling. To get a free key or buy a plan, open the page of the API you need.
+        During the launch month every free key gets {LAUNCH_CALLS} calls a month per API, the Starter allowance. Prices are
+        in pounds sterling. To get a free key, open the page of the API you need.
       </p>
 
       <div class="bulk-line">
@@ -122,7 +138,7 @@ const listLd = {
           <h3>Already use an API marketplace?</h3>
           <p>The same APIs are listed on these marketplaces:</p>
           <ul class="markets">{MARKETPLACES.map((m) => <li>{m}</li>)}</ul>
-          <p><code>3d7tech.com/apis/</code> is where you buy direct from us, in £.</p>
+          <p><code>3d7tech.com/apis/</code> is where you get a key direct from us.</p>
         </article>
 
         <article class="card note-card">

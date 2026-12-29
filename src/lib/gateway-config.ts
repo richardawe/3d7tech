@@ -3,6 +3,12 @@
 export const GATEWAY_URL = 'https://api.3d7tech.com';
 export const KEY_HEADER = 'X-API-Key';
 
+// Launch month: billing is off at the gateway and every free key gets the Starter allowance
+// until paid plans start (the gateway's launch_offer_until, 2027-01-29T00:00:00Z).
+export const PAID_FROM = '29 January 2027';
+export const LAUNCH_CALLS = '10,000';
+export const LAUNCH_LINE = `Free during launch month, paid plans from ${PAID_FROM}`;
+
 export type ApiSlug = 'visa-sponsor-jobs' | 'company-search' | 'section106' | 'council-spend';
 
 export const API_NAMES: Record<ApiSlug, string> = {
@@ -12,7 +18,7 @@ export const API_NAMES: Record<ApiSlug, string> = {
   'council-spend': 'UK Council Spend',
 };
 
-/** Request used in the curl snippet on the claim page, per API. */
+/** Request used in the curl snippet shown with a new key, per API. */
 export const CLAIM_REQUESTS: Record<ApiSlug, string> = {
   'visa-sponsor-jobs': '/v1/visa-sponsor-jobs?visa_sponsor_only=true&limit=5',
   'company-search': '/v1/company-search/lookup?number=00445790',

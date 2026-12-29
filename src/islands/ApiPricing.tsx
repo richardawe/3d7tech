@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import KeyReveal from './KeyReveal';
-import { requestFreeKey, startCheckout, type Interval, type PaidPlan } from '../lib/gateway';
-import { CLAIM_REQUESTS, curlFor, type ApiSlug } from '../lib/gateway-config';
+import { requestFreeKey } from '../lib/gateway';
+import { CLAIM_REQUESTS, LAUNCH_CALLS, LAUNCH_LINE, PAID_FROM, curlFor, type ApiSlug } from '../lib/gateway-config';
 import { isValidEmail } from '../lib/lead';
 import '../styles/apis.css';
 
@@ -21,50 +21,33 @@ interface Props {
   scope: string;
 }
 
+type Interval = 'monthly' | 'annual';
+
 const gbp = (n: number) => `£${n.toLocaleString('en-GB')}`;
 
-/** Free / Starter / Pro cards for one API, with the Monthly / Annual switch, free key and checkout. */
+/**
+ * Free / Starter / Pro cards for one API, with the Monthly / Annual switch.
+ * During the launch month every card gives a free key: the prices shown start on PAID_FROM.
+ */
 export default function ApiPricing({ api, apiName, plans, scope }: Props) {
   const [interval, setBilling] = useState<Interval>('monthly');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
   const [key, setKey] = useState<string | null>(null);
 
-  const checkEmail = () => {
+  const freeKey = async (plan: Plan['id']) => {
+    setError(null);
     if (!isValidEmail(email)) {
       setError('Please enter your email address first.');
       document.getElementById(`plan-email-${api}`)?.focus();
-      return false;
+      return;
     }
-    return true;
-  };
-
-  const freeKey = async () => {
-    setError(null);
-    setStatus(null);
-    if (!checkEmail()) return;
-    setBusy('free');
+    setBusy(plan);
     const r = await requestFreeKey(email.trim(), api);
     setBusy(null);
     if (r.key) setKey(r.key);
     else setError(r.error || 'Something went wrong. Please try again.');
-  };
-
-  const checkout = async (plan: PaidPlan) => {
-    setError(null);
-    setStatus(null);
-    if (!checkEmail()) return;
-    setBusy(plan);
-    const r = await startCheckout(email.trim(), api, plan, interval);
-    if (r.url) {
-      setStatus('Taking you to Stripe Checkout.');
-      window.location.assign(r.url);
-      return;
-    }
-    setBusy(null);
-    setError(r.error || 'Something went wrong. Please try again.');
   };
 
   return (
@@ -90,7 +73,7 @@ export default function ApiPricing({ api, apiName, plans, scope }: Props) {
           aria-describedby={`plan-email-help-${api}`}
         />
         <span id={`plan-email-help-${api}`} className="small muted">
-          A free key is shown on this page once. Paid plans use this address for Stripe Checkout.
+          Your free key is shown on this page once. We do not take payment during the launch month.
         </span>
       </div>
 
@@ -100,6 +83,7 @@ export default function ApiPricing({ api, apiName, plans, scope }: Props) {
           return (
             <li key={p.id} className={`card plan${p.id === 'starter' ? ' plan--pick' : ''}`}>
               <h3>{p.name}</h3>
+              <p className="plan-launch">{LAUNCH_LINE}</p>
               <p className="plan-price">
                 {gbp(price)}
                 {p.id !== 'free' && <span>{interval === 'annual' ? '/year' : '/month'}</span>}
@@ -108,27 +92,21 @@ export default function ApiPricing({ api, apiName, plans, scope }: Props) {
                 {p.id === 'free'
                   ? 'Free every month'
                   : interval === 'annual'
-                    ? `or ${gbp(p.monthly)}/month on monthly billing`
-                    : `or ${gbp(p.annual)}/year on annual billing`}
+                    ? `from ${PAID_FROM}, or ${gbp(p.monthly)}/month on monthly billing`
+                    : `from ${PAID_FROM}, or ${gbp(p.annual)}/year on annual billing`}
               </p>
               <p className="plan-calls">
-                <b>{p.calls}</b> calls a month
+                <b>{p.calls}</b> calls a month from {PAID_FROM}
               </p>
               <p className="plan-text">{p.text}</p>
-              {p.id === 'free' ? (
-                <button className="btn btn--ghost btn--block" type="button" onClick={freeKey} disabled={busy !== null}>
-                  {busy === 'free' ? 'Getting your key' : 'Get a free API key'}
-                </button>
-              ) : (
-                <button
-                  className={`btn ${p.id === 'starter' ? 'btn--primary' : 'btn--ghost'} btn--block`}
-                  type="button"
-                  onClick={() => checkout(p.id as PaidPlan)}
-                  disabled={busy !== null}
-                >
-                  {busy === p.id ? 'Opening checkout' : `Continue to checkout`}
-                </button>
-              )}
+              <button
+                className={`btn ${p.id === 'starter' ? 'btn--primary' : 'btn--ghost'} btn--block`}
+                type="button"
+                onClick={() => freeKey(p.id)}
+                disabled={busy !== null}
+              >
+                {busy === p.id ? 'Getting your key' : p.id === 'free' ? 'Get a free API key' : 'Get free key'}
+              </button>
             </li>
           );
         })}
@@ -139,8 +117,10 @@ export default function ApiPricing({ api, apiName, plans, scope }: Props) {
           {error}
         </p>
       )}
-      <p className="plan-note" aria-live="polite">
-        {status || `Prices are in pounds sterling. ${scope} These plans are for the ${apiName} API.`}
+      <p className="plan-note">
+        During the launch month every free key gets {LAUNCH_CALLS} calls a month per API, the Starter allowance, and
+        nobody pays. The prices above start on {PAID_FROM} and do not apply until then. Prices are in pounds sterling.{' '}
+        {scope} These plans are for the {apiName} API.
       </p>
 
       {key && <KeyReveal apiKey={key} heading={`Your free ${apiName} key`} curl={curlFor(CLAIM_REQUESTS[api], key)} />}

@@ -161,6 +161,11 @@
   margin: 0;
   color: var(--text-muted-strong);
 }
+.plan .plan-launch {
+  font-size: 0.85rem;
+  color: var(--lime-text);
+  margin-bottom: 4px;
+}
 .plan .plan-price {
   font-family: var(--font-serif);
   font-size: clamp(2.2rem, 4vw, 2.8rem);

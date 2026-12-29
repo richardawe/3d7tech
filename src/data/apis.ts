@@ -1,4 +1,4 @@
-// Data & APIs storefront: the four APIs sold direct through the gateway at api.3d7tech.com.
+// Data & APIs storefront: the four APIs offered direct through the gateway at api.3d7tech.com.
 // Facts come from each upstream Worker's README and OpenAPI document. Routes are the gateway's
 // stripped form (for example /v1/section106/ifs), never with the upstream prefix repeated.
 // Every JSON response shown on the site is a real captured response in ./api-examples/.
@@ -16,7 +16,7 @@ import jobsLondonEngineer from './api-examples/jobs-london-engineer.json';
 
 import type { ApiSlug } from '../lib/gateway-config';
 
-export { GATEWAY_URL, KEY_HEADER, curlFor, type ApiSlug } from '../lib/gateway-config';
+export { GATEWAY_URL, KEY_HEADER, LAUNCH_CALLS, LAUNCH_LINE, PAID_FROM, curlFor, type ApiSlug } from '../lib/gateway-config';
 
 export interface Endpoint {
   path: string;

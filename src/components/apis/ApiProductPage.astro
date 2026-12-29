@@ -4,7 +4,18 @@ import PageHero from '../PageHero.astro';
 import CodeExample from './CodeExample.astro';
 import ApiPricing from '../../islands/ApiPricing';
 import ExtractForm from '../../islands/ExtractForm';
-import { APIS, EXTRACT_FROM, GATEWAY_URL, KEY_HEADER, PLANS, PLAN_SCOPE, apiBySlug, type ApiSlug } from '../../data/apis';
+import {
+  APIS,
+  EXTRACT_FROM,
+  GATEWAY_URL,
+  KEY_HEADER,
+  LAUNCH_CALLS,
+  LAUNCH_LINE,
+  PLANS,
+  PLAN_SCOPE,
+  apiBySlug,
+  type ApiSlug,
+} from '../../data/apis';
 import { SITE_URL } from '../../data/company';
 import '../../styles/apis.css';
 
@@ -133,8 +144,10 @@ const productLd = {
     <div class="wrap">
       <div class="section-head">
         <p class="label">Pricing</p>
-        <h2 id="pricing-h">Start free. Pay in <em>£</em> when you need more.</h2>
-        <p class="lede">{PLAN_SCOPE}</p>
+        <h2 id="pricing-h">Free during the launch <em>month</em></h2>
+        <p class="lede">
+          {LAUNCH_LINE}. Until then every free key gets {LAUNCH_CALLS} calls a month per API. {PLAN_SCOPE}
+        </p>
       </div>
       <ApiPricing client:visible api={api.slug} apiName={api.name} plans={PLANS.map((p) => ({ ...p }))} scope={PLAN_SCOPE} />
     </div>
