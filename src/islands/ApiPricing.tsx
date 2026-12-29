@@ -3,6 +3,7 @@ import KeyReveal from './KeyReveal';
 import { requestFreeKey } from '../lib/gateway';
 import { CLAIM_REQUESTS, LAUNCH_CALLS, LAUNCH_LINE, PAID_FROM, curlFor, type ApiSlug } from '../lib/gateway-config';
 import { isValidEmail } from '../lib/lead';
+import { DISPOSABLE_MESSAGE, isDisposable } from '../lib/disposable';
 import '../styles/apis.css';
 
 interface Plan {
@@ -35,16 +36,38 @@ export default function ApiPricing({ api, apiName, plans, scope }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [key, setKey] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [org, setOrg] = useState('');
+  const [updates, setUpdates] = useState(false);
+  const [website, setWebsite] = useState('');
 
   const freeKey = async (plan: Plan['id']) => {
     setError(null);
+    const focusEmail = () => document.getElementById(`plan-email-${api}`)?.focus();
     if (!isValidEmail(email)) {
       setError('Please enter your email address first.');
-      document.getElementById(`plan-email-${api}`)?.focus();
+      focusEmail();
+      return;
+    }
+    if (isDisposable(email)) {
+      setError(DISPOSABLE_MESSAGE);
+      focusEmail();
+      return;
+    }
+    if (website) {
+      // Honeypot filled: do not call the gateway and do not issue a key.
+      setError('We could not issue a key just now. Please email us if you need one.');
       return;
     }
     setBusy(plan);
-    const r = await requestFreeKey(email.trim(), api);
+    const r = await requestFreeKey({
+      email: email.trim(),
+      api,
+      name: name.trim() || undefined,
+      org: org.trim() || undefined,
+      source_page: window.location.pathname,
+      marketing_opt_in: updates,
+    });
     setBusy(null);
     if (r.key) setKey(r.key);
     else setError(r.error || 'Something went wrong. Please try again.');
@@ -61,20 +84,75 @@ export default function ApiPricing({ api, apiName, plans, scope }: Props) {
         </button>
       </div>
 
-      <div className="field plan-email">
-        <label htmlFor={`plan-email-${api}`}>Your email address</label>
-        <input
-          id={`plan-email-${api}`}
-          type="email"
-          autoComplete="email"
-          value={email}
-          maxLength={200}
-          onChange={(e) => setEmail(e.target.value)}
-          aria-describedby={`plan-email-help-${api}`}
-        />
-        <span id={`plan-email-help-${api}`} className="small muted">
-          Your free key is shown on this page once. We do not take payment during the launch month.
-        </span>
+      <div className="plan-email">
+        <div className="field">
+          <label htmlFor={`plan-email-${api}`}>Your email address (required)</label>
+          <input
+            id={`plan-email-${api}`}
+            type="email"
+            autoComplete="email"
+            value={email}
+            maxLength={200}
+            required
+            aria-required="true"
+            onChange={(e) => setEmail(e.target.value)}
+            aria-describedby={`plan-email-help-${api}`}
+          />
+          <span id={`plan-email-help-${api}`} className="small muted">
+            Your free key is shown on this page once. We do not take payment during the launch month. Please use a
+            permanent email address. Disposable email addresses are blocked.
+          </span>
+        </div>
+        <div className="field">
+          <label htmlFor={`plan-name-${api}`}>Your name (optional)</label>
+          <input
+            id={`plan-name-${api}`}
+            type="text"
+            autoComplete="name"
+            value={name}
+            maxLength={120}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`plan-org-${api}`}>Organisation (optional)</label>
+          <input
+            id={`plan-org-${api}`}
+            type="text"
+            autoComplete="organization"
+            value={org}
+            maxLength={160}
+            onChange={(e) => setOrg(e.target.value)}
+          />
+        </div>
+
+        <div className="hp" aria-hidden="true">
+          <label htmlFor={`plan-website-${api}`}>Leave this field empty</label>
+          <input
+            id={`plan-website-${api}`}
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+        </div>
+
+        <label className="check" htmlFor={`plan-updates-${api}`}>
+          <input
+            id={`plan-updates-${api}`}
+            type="checkbox"
+            checked={updates}
+            onChange={(e) => setUpdates(e.target.checked)}
+          />
+          <span>Send me occasional product updates by email.</span>
+        </label>
+
+        <p className="small muted plan-privacy">
+          We use your email to send and support your API key. We only send product updates if you tick the box. See
+          our <a href="/privacy/">privacy policy</a>.
+        </p>
       </div>
 
       <ul className="plans" role="list">

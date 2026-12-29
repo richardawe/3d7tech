@@ -52,12 +52,30 @@ const NETWORK = 'We could not reach the API service. Please check your connectio
 const RATE = 'Too many requests from your connection. Please wait a few minutes and try again.';
 const GENERIC = 'Something went wrong on our side. Please try again, or email us if it keeps happening.';
 
-export async function requestFreeKey(email: string, api: ApiSlug): Promise<{ key?: string; error?: string }> {
-  const r = await post<{ api_key?: unknown }>('/v1/keys/free', { email, api });
+export interface FreeKeyRequest {
+  email: string;
+  api: ApiSlug;
+  name?: string;
+  org?: string;
+  source_page: string;
+  marketing_opt_in: boolean;
+}
+
+export async function requestFreeKey(req: FreeKeyRequest): Promise<{ key?: string; error?: string }> {
+  const body: Record<string, unknown> = {
+    email: req.email,
+    api: req.api,
+    source_page: req.source_page,
+    marketing_opt_in: req.marketing_opt_in,
+  };
+  if (req.name) body.name = req.name;
+  if (req.org) body.org = req.org;
+  const r = await post<{ api_key?: unknown }>('/v1/keys/free', body);
   if (r.ok && typeof r.data?.api_key === 'string' && r.data.api_key) return { key: r.data.api_key };
   if (r.status === 0) return { error: NETWORK };
   if (r.status === 409 || r.code === 'already_issued')
     return { error: 'A free key for this API has already been issued to this email address. We cannot show it again. If you have lost it, email us.' };
+  if (r.code === 'disposable_email') return { error: 'Please use a permanent email address. Disposable email addresses are blocked.' };
   if (r.code === 'invalid_email') return { error: 'Please enter a valid email address.' };
   if (r.code === 'invalid_api') return { error: 'We could not tell which API this key is for. Please reload the page and try again.' };
   if (r.status === 429) return { error: RATE };
