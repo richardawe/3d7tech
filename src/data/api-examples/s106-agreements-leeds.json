@@ -1,0 +1,29 @@
+{
+  "data": [
+    {
+      "agreement_id": "E08000035:06/04908/FU",
+      "council_id": "E08000035",
+      "council_name": "Leeds City Council",
+      "reference": "06/04908/FU",
+      "planning_application": "06/04908/FU",
+      "agreement_type": "section-106",
+      "agreement_type_raw": "s106 obligations report (Leeds IFS)",
+      "start_date": null,
+      "end_date": null,
+      "document_url": null,
+      "historical": false,
+      "source_id": "25f2ceff0e06818c",
+      "source_locator": "table 14 row 19",
+      "source_url": "https://www.leeds.gov.uk/planning/community-infrastructure-levy/infrastructure-funding-statement"
+    }
+  ],
+  "pagination": {
+    "limit": 1,
+    "offset": 0,
+    "returned": 1,
+    "has_more": true
+  },
+  "include_historical": false,
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0. Council documents remain the copyright of the publishing council; source URLs are given per record.",
+  "snapshot_built_at": "2026-12-25T11:45:50Z"
+}

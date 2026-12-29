@@ -1,0 +1,31 @@
+---
+import { curlFor, type Example } from '../../data/apis';
+
+interface Props {
+  example: Example;
+}
+const { example } = Astro.props;
+const curl = curlFor(example.request, 'YOUR_API_KEY', example.curlFlags);
+const json = example.response === undefined ? null : JSON.stringify(example.response, null, 2);
+---
+
+<div class="example">
+  <h3>{example.title}</h3>
+  <p>{example.text}</p>
+  <div class="code" tabindex="0" role="region" aria-label={`Request: ${example.title}`}>
+    <div class="code-head"><span>Request</span><span>curl</span></div>
+    <pre><code>{curl}</code></pre>
+  </div>
+  {
+    json && (
+      <div class="code code--response" tabindex="0" role="region" aria-label={`Response: ${example.title}`}>
+        <div class="code-head">
+          <span>Response</span>
+          <span>200 OK &middot; JSON</span>
+        </div>
+        <pre><code>{json}</code></pre>
+      </div>
+    )
+  }
+  {example.note && <p class="example-note">{example.note}</p>}
+</div>

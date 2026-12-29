@@ -1,0 +1,37 @@
+---
+// Parked during the launch month: billing is off at the gateway, so there is no key to collect here.
+// This page makes no calls. It stays noindex and out of the sitemap (see astro.config.mjs).
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { LAUNCH_CALLS, PAID_FROM } from '../../data/apis';
+import '../../styles/apis.css';
+
+const crumbs = [
+  { name: 'APIs', path: '/apis/' },
+  { name: 'Not in use yet', path: '/apis/claim/' },
+];
+---
+
+<Base
+  title="This page is not in use yet | Data & APIs | 3D7 Technologies"
+  description="This page is not in use yet. API keys are free during the launch month, so there is nothing to collect here. Go to the Data and APIs page to get your free key."
+  path="/apis/claim/"
+  noindex
+>
+  <PageHero label="Data & APIs" crumbs={crumbs}>
+    <h1>This page is not in use yet</h1>
+    <p class="lede">
+      API keys are free during the launch month, with {LAUNCH_CALLS} calls a month per API until {PAID_FROM}. There is
+      nothing to collect here.
+    </p>
+    <div class="btn-row hero-ctas">
+      <a class="btn btn--primary" href="/apis/">Get a free key</a>
+    </div>
+  </PageHero>
+</Base>
+
+<style>
+  .hero-ctas {
+    margin-top: 28px;
+  }
+</style>

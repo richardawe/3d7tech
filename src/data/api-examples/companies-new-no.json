@@ -1,0 +1,138 @@
+{
+  "count": 2,
+  "companies": [
+    {
+      "country": "NO",
+      "register": "Brønnøysund Register Centre, Enhetsregisteret (Norway)",
+      "company_number": "939003266",
+      "name": "DELTA - ULSTEIN GROUP",
+      "previous_names": [],
+      "status": "active",
+      "status_normalized": "active",
+      "type": "FLI",
+      "type_description": "Forening/lag/innretning",
+      "incorporated_on": "2026-12-01",
+      "registered_on": "2026-12-28",
+      "dissolved_on": null,
+      "address": {
+        "line1": "Postboks 158",
+        "line2": null,
+        "locality": "ULSTEINVIK",
+        "region": "ULSTEIN",
+        "postal_code": "6067",
+        "country": "Norge"
+      },
+      "address_text": "Postboks 158, ULSTEINVIK, ULSTEIN, 6067, Norge",
+      "postal_code": "6067",
+      "locality": "ULSTEINVIK",
+      "industry_codes": [
+        {
+          "scheme": "NO_SN2007",
+          "code": "94.200",
+          "description": "Aktiviteter i arbeidstakerorganisasjoner",
+          "description_language": "nb"
+        }
+      ],
+      "industry_primary_code": "94.200",
+      "industry_primary_description": "Aktiviteter i arbeidstakerorganisasjoner",
+      "employees": null,
+      "website": null,
+      "registry_details": {
+        "vat_registered": false,
+        "in_foretaksregisteret": false,
+        "latest_annual_accounts_year": null,
+        "parent_organisation_number": null,
+        "institutional_sector_code": "7000",
+        "bankruptcy_date": null
+      },
+      "officers": null,
+      "filings": null,
+      "match": {
+        "query": null,
+        "query_type": "new_companies",
+        "type": "feed",
+        "rank": null
+      },
+      "source_url": "https://data.brreg.no/enhetsregisteret/oppslag/enheter/939003266",
+      "api_url": "https://data.brreg.no/enhetsregisteret/api/enheter/939003266",
+      "retrieved_at": "2026-12-28T13:02:46.968Z",
+      "data_notice": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Brønnøysund Register Centre. Data has been normalised by this API. Licence: https://data.norge.no/nlod/en/2.0",
+      "warnings": [
+        "business_address_missing_postal_address_used"
+      ]
+    },
+    {
+      "country": "NO",
+      "register": "Brønnøysund Register Centre, Enhetsregisteret (Norway)",
+      "company_number": "939157840",
+      "name": "ERIKSEN BYGGENTREPRENØR AS",
+      "previous_names": [],
+      "status": "active",
+      "status_normalized": "active",
+      "type": "AS",
+      "type_description": "Aksjeselskap",
+      "incorporated_on": "2026-12-06",
+      "registered_on": "2026-12-28",
+      "dissolved_on": null,
+      "address": {
+        "line1": "Nedre Langgate 54",
+        "line2": null,
+        "locality": "KLAVESTADHAUGEN",
+        "region": "SARPSBORG",
+        "postal_code": "1743",
+        "country": "Norge"
+      },
+      "address_text": "Nedre Langgate 54, KLAVESTADHAUGEN, SARPSBORG, 1743, Norge",
+      "postal_code": "1743",
+      "locality": "KLAVESTADHAUGEN",
+      "industry_codes": [
+        {
+          "scheme": "NO_SN2007",
+          "code": "41.000",
+          "description": "Oppføring av bygninger",
+          "description_language": "nb"
+        }
+      ],
+      "industry_primary_code": "41.000",
+      "industry_primary_description": "Oppføring av bygninger",
+      "employees": null,
+      "website": null,
+      "registry_details": {
+        "vat_registered": false,
+        "in_foretaksregisteret": true,
+        "latest_annual_accounts_year": null,
+        "parent_organisation_number": null,
+        "institutional_sector_code": "2100",
+        "bankruptcy_date": null
+      },
+      "officers": null,
+      "filings": null,
+      "match": {
+        "query": null,
+        "query_type": "new_companies",
+        "type": "feed",
+        "rank": null
+      },
+      "source_url": "https://data.brreg.no/enhetsregisteret/oppslag/enheter/939157840",
+      "api_url": "https://data.brreg.no/enhetsregisteret/api/enheter/939157840",
+      "retrieved_at": "2026-12-28T13:02:46.968Z",
+      "data_notice": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Brønnøysund Register Centre. Data has been normalised by this API. Licence: https://data.norge.no/nlod/en/2.0",
+      "warnings": []
+    }
+  ],
+  "windows": {
+    "NO": {
+      "from": "2026-12-27",
+      "to": "2026-12-28"
+    }
+  },
+  "total_available": {
+    "NO": 71
+  },
+  "truncated": true,
+  "errors": [],
+  "partial": false,
+  "data_notices": {
+    "NO": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Brønnøysund Register Centre. Data has been normalised by this API. Licence: https://data.norge.no/nlod/en/2.0"
+  }
+}

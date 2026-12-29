@@ -1,0 +1,46 @@
+{
+  "data": [
+    {
+      "ifs_total_id": "89fa0cd1a59fd523",
+      "council_id": "E06000001",
+      "council_name": "Hartlepool Borough Council",
+      "role": "lpa",
+      "reporting_year": "2024/25",
+      "levy": "s106",
+      "metric": "retained",
+      "amount_gbp": 12485769.32,
+      "confidence": "high",
+      "extraction": "schedule2_label",
+      "source_locator": "page 16",
+      "label_text": "3.12 The total amount of money (received under any planning obligations during any year) retained at the end of the reported year was",
+      "source_url": "https://www.hartlepool.gov.uk/downloads/file/1158/infrastructure-funding-statement-2024-25"
+    }
+  ],
+  "pagination": {
+    "limit": 1,
+    "offset": 0,
+    "returned": 1,
+    "has_more": true
+  },
+  "summary": {
+    "councils": 34,
+    "total_gbp": 719585351.08,
+    "by_role": {
+      "lpa": {
+        "councils": 32,
+        "total_gbp": 644461737.04
+      },
+      "county-two-tier": {
+        "councils": 2,
+        "total_gbp": 75123614.04
+      }
+    },
+    "levy": "s106",
+    "metric": "retained",
+    "year": "latest per council"
+  },
+  "group_by": "council",
+  "include_low_confidence": false,
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0. Council documents remain the copyright of the publishing council; source URLs are given per record.",
+  "snapshot_built_at": "2026-12-25T11:45:50Z"
+}

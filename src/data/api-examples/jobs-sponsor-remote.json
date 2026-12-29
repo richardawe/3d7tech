@@ -1,0 +1,107 @@
+{
+  "snapshot_updated_at": "2026-12-28T06:01:14.528Z",
+  "count": 2,
+  "total_matches": 4,
+  "truncated": true,
+  "jobs": [
+    {
+      "id": "greenhouse:monzo:8405454",
+      "title": "Disputes Expert",
+      "company": "Monzo",
+      "company_slug": "monzo",
+      "ats": "greenhouse",
+      "location": "Remote (UK)",
+      "country": "GB",
+      "remote": true,
+      "posted_at": "2026-12-24T09:30:00.000Z",
+      "updated_at": "2026-12-24T13:36:31.000Z",
+      "apply_url": "https://job-boards.greenhouse.io/monzo/jobs/8405454",
+      "job_url": "https://job-boards.greenhouse.io/monzo/jobs/8405454",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_source": null,
+      "department": "Customer Operations",
+      "team": null,
+      "employment_type": null,
+      "visa_sponsor": true,
+      "sponsor_name_matched": "Monzo Bank Ltd",
+      "sponsor_route": "Global Business Mobility: Senior or Specialist Worker; Skilled Worker",
+      "sponsor_rating": "Worker (A rating)",
+      "sponsor_source": "gov.uk Register of licensed sponsors: workers",
+      "sponsor_register_date": "2026-12-04",
+      "company_number": "09446231",
+      "company_status": "active",
+      "sic_codes": [
+        "64191",
+        "64999"
+      ],
+      "incorporated_on": "2015-02-18",
+      "scraped_at": "2026-12-28T06:00:44.774Z"
+    },
+    {
+      "id": "greenhouse:monzo:8485370",
+      "title": "Senior Financial Crime Investigator, EU (Spanish Speaking)",
+      "company": "Monzo",
+      "company_slug": "monzo",
+      "ats": "greenhouse",
+      "location": "Remote (UK)",
+      "country": "GB",
+      "remote": true,
+      "posted_at": "2026-12-22T10:52:05.000Z",
+      "updated_at": "2026-12-23T16:35:47.000Z",
+      "apply_url": "https://job-boards.greenhouse.io/monzo/jobs/8485370",
+      "job_url": "https://job-boards.greenhouse.io/monzo/jobs/8485370",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_source": null,
+      "department": "Customer Operations",
+      "team": null,
+      "employment_type": null,
+      "visa_sponsor": true,
+      "sponsor_name_matched": "Monzo Bank Ltd",
+      "sponsor_route": "Global Business Mobility: Senior or Specialist Worker; Skilled Worker",
+      "sponsor_rating": "Worker (A rating)",
+      "sponsor_source": "gov.uk Register of licensed sponsors: workers",
+      "sponsor_register_date": "2026-12-04",
+      "company_number": "09446231",
+      "company_status": "active",
+      "sic_codes": [
+        "64191",
+        "64999"
+      ],
+      "incorporated_on": "2015-02-18",
+      "scraped_at": "2026-12-28T06:00:44.775Z"
+    }
+  ],
+  "data_notice": "Job postings come from public Greenhouse, Lever and Ashby job boards; job content belongs to the employers. visa_sponsor means the employer's name matched an organisation on the gov.uk Register of licensed sponsors: workers on sponsor_register_date. A sponsor licence does not mean the specific role is eligible for sponsorship. Contains public sector information licensed under the Open Government Licence v3.0 (Register of licensed sponsors: workers, UK Home Office). Company fields (company_number, company_status, sic_codes, incorporated_on): Source: Companies House public register. Not endorsed by Companies House.",
+  "sources": [
+    {
+      "name": "Register of licensed sponsors: workers",
+      "publisher": "UK Home Office",
+      "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers",
+      "licence": "Open Government Licence v3.0",
+      "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "notice": "Contains public sector information licensed under the Open Government Licence v3.0 (Register of licensed sponsors: workers, UK Home Office)."
+    },
+    {
+      "name": "Companies House public register",
+      "publisher": "Companies House",
+      "url": "https://developer.company-information.service.gov.uk/",
+      "licence": "Companies House public register terms (not OGL)",
+      "licence_url": null,
+      "notice": "Source: Companies House public register. Not endorsed by Companies House. Companies House imposes no rules or requirements on how the information on the public register is used."
+    },
+    {
+      "name": "StoreSignal ATS job boards directory",
+      "publisher": "StoreSignal",
+      "url": "https://github.com/storesignalhq/ats-job-boards",
+      "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "notice": "Board list derived from the StoreSignal ATS job boards directory (CC BY 4.0); re-validated by the jobs Actor."
+    }
+  ]
+}

@@ -237,7 +237,7 @@ export const PRODUCTS: Product[] = [
   {
     name: 'ShelfWork',
     url: 'https://shelfwork.io',
-    line: 'One AI employee for the AppSumo tools you already own.',
+    line: 'Find verified leads and send cold email to reach them.',
     logo: '/images/products/shelfwork.svg',
     logoAlt: 'ShelfWork logo',
   },

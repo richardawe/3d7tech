@@ -1,0 +1,106 @@
+{
+  "snapshot_updated_at": "2026-12-28T06:01:14.528Z",
+  "count": 2,
+  "total_matches": 3,
+  "truncated": true,
+  "jobs": [
+    {
+      "id": "greenhouse:deliveroo:8511912",
+      "title": "Merchant Support Team Lead",
+      "company": "Deliveroo",
+      "company_slug": "deliveroo",
+      "ats": "greenhouse",
+      "location": "Manchester, United Kingdom",
+      "country": "GB",
+      "remote": false,
+      "posted_at": "2026-12-24T11:09:41.000Z",
+      "updated_at": "2026-12-24T11:09:41.000Z",
+      "apply_url": "https://job-boards.greenhouse.io/deliveroo/jobs/8511912",
+      "job_url": "https://job-boards.greenhouse.io/deliveroo/jobs/8511912",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_source": null,
+      "department": "Partner Services",
+      "team": null,
+      "employment_type": null,
+      "visa_sponsor": true,
+      "sponsor_name_matched": "Roofoods Ltd t/a Deliveroo",
+      "sponsor_route": "Global Business Mobility: Senior or Specialist Worker; Skilled Worker",
+      "sponsor_rating": "Worker (A rating)",
+      "sponsor_source": "gov.uk Register of licensed sponsors: workers",
+      "sponsor_register_date": "2026-12-04",
+      "company_number": "08167130",
+      "company_status": "active",
+      "sic_codes": [
+        "63120"
+      ],
+      "incorporated_on": "2012-08-03",
+      "scraped_at": "2026-12-28T06:00:47.735Z"
+    },
+    {
+      "id": "lever:octoenergy:d88a4410-9ec6-44e6-a6f7-ba7638ea809d",
+      "title": "Customer Service Advisor - Energy (Manchester)",
+      "company": "Octopus Energy",
+      "company_slug": "octoenergy",
+      "ats": "lever",
+      "location": "Manchester (GB)",
+      "country": "GB",
+      "remote": false,
+      "posted_at": "2026-12-23T16:22:30.355Z",
+      "updated_at": "2026-12-23T16:22:30.355Z",
+      "apply_url": "https://jobs.lever.co/octoenergy/d88a4410-9ec6-44e6-a6f7-ba7638ea809d/apply",
+      "job_url": "https://jobs.lever.co/octoenergy/d88a4410-9ec6-44e6-a6f7-ba7638ea809d",
+      "salary_min": 26600,
+      "salary_max": 26600,
+      "salary_currency": "GBP",
+      "salary_period": "year",
+      "salary_source": "text",
+      "department": "Octopus Energy UK 🇬🇧",
+      "team": "Customer Operations",
+      "employment_type": "Full-time",
+      "visa_sponsor": true,
+      "sponsor_name_matched": "Octopus Energy Limited",
+      "sponsor_route": "Global Business Mobility: Secondment Worker; Global Business Mobility: Senior or Specialist Worker; Skilled Worker",
+      "sponsor_rating": "Worker (A rating)",
+      "sponsor_source": "gov.uk Register of licensed sponsors: workers",
+      "sponsor_register_date": "2026-12-04",
+      "company_number": "09263424",
+      "company_status": "active",
+      "sic_codes": [
+        "35140",
+        "35230"
+      ],
+      "incorporated_on": "2014-10-14",
+      "scraped_at": "2026-12-28T06:00:46.264Z"
+    }
+  ],
+  "data_notice": "Job postings come from public Greenhouse, Lever and Ashby job boards; job content belongs to the employers. visa_sponsor means the employer's name matched an organisation on the gov.uk Register of licensed sponsors: workers on sponsor_register_date. A sponsor licence does not mean the specific role is eligible for sponsorship. Contains public sector information licensed under the Open Government Licence v3.0 (Register of licensed sponsors: workers, UK Home Office). Company fields (company_number, company_status, sic_codes, incorporated_on): Source: Companies House public register. Not endorsed by Companies House.",
+  "sources": [
+    {
+      "name": "Register of licensed sponsors: workers",
+      "publisher": "UK Home Office",
+      "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers",
+      "licence": "Open Government Licence v3.0",
+      "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "notice": "Contains public sector information licensed under the Open Government Licence v3.0 (Register of licensed sponsors: workers, UK Home Office)."
+    },
+    {
+      "name": "Companies House public register",
+      "publisher": "Companies House",
+      "url": "https://developer.company-information.service.gov.uk/",
+      "licence": "Companies House public register terms (not OGL)",
+      "licence_url": null,
+      "notice": "Source: Companies House public register. Not endorsed by Companies House. Companies House imposes no rules or requirements on how the information on the public register is used."
+    },
+    {
+      "name": "StoreSignal ATS job boards directory",
+      "publisher": "StoreSignal",
+      "url": "https://github.com/storesignalhq/ats-job-boards",
+      "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "notice": "Board list derived from the StoreSignal ATS job boards directory (CC BY 4.0); re-validated by the jobs Actor."
+    }
+  ]
+}
