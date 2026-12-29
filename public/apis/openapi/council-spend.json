@@ -1,0 +1,819 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "UK Council Spend API",
+    "version": "0.1.0",
+    "description": "Normalised payments over £500 published by English councils, with suppliers matched\noffline to the Companies House bulk register.\n\nCouncil data: contains public sector information licensed under the Open Government\nLicence v3.0, from the spending files each council publishes (every payment carries the\n`source_url` of its file). Company fields: Source: Companies House public register.\nNot endorsed by Companies House.\n\nAuthentication: send your API key in the `X-API-Key` header (or `Authorization: Bearer <key>`). A key works for one API only. Get a free key at https://3d7tech.com/apis/council-spend/#pricing. Free during launch month, paid plans from 29 January 2027.\n\nEvery error is JSON: `{\"error\": {\"code\": \"...\", \"message\": \"...\"}}`.",
+    "contact": {
+      "name": "3D7 Technologies",
+      "url": "https://3d7tech.com/apis/council-spend/"
+    }
+  },
+  "externalDocs": {
+    "description": "UK Council Spend API on 3d7tech.com",
+    "url": "https://3d7tech.com/apis/council-spend/"
+  },
+  "servers": [
+    {
+      "url": "https://api.3d7tech.com"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "paths": {
+    "/v1/council-spend/payments": {
+      "get": {
+        "summary": "Payment lines",
+        "description": "Provide at least one of `council`, `supplier` or `company_number`. Results are newest first.\nFilters on `include_redacted`, `include_below_threshold` and dates return an exact `total`.\nOther combinations (for example `min_amount`) read a bounded number of pages per request;\nwhen that budget runs out `truncated` is true, `total` is null and `next_offset` continues.\n",
+        "parameters": [
+          {
+            "name": "council",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "council_id from /v1/council-spend/councils, e.g. camden"
+          },
+          {
+            "name": "supplier",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Supplier name; matched on the normalised supplier_key"
+          },
+          {
+            "name": "company_number",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Companies House number, e.g. 01234567"
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "financial_year",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            },
+            "description": "April to March, e.g. 2026-27"
+          },
+          {
+            "name": "min_amount",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "include_redacted",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "include_below_threshold",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data_notice",
+                    "count",
+                    "total",
+                    "limit",
+                    "offset",
+                    "next_offset",
+                    "truncated",
+                    "payments"
+                  ],
+                  "properties": {
+                    "data_notice": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "next_offset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    },
+                    "payments": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Payment"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/council-spend/suppliers": {
+      "get": {
+        "summary": "Supplier totals across councils",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Name search; needs one word of 3+ characters"
+          },
+          {
+            "name": "company_number",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "council",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "financial_year",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            }
+          },
+          {
+            "name": "matched_only",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "total",
+                "payments"
+              ],
+              "default": "total"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Suppliers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data_notice",
+                    "count",
+                    "total",
+                    "limit",
+                    "offset",
+                    "next_offset",
+                    "truncated",
+                    "suppliers"
+                  ],
+                  "properties": {
+                    "data_notice": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "next_offset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "truncated": {
+                      "type": "boolean",
+                      "description": "True when a name-search bucket was capped at build time"
+                    },
+                    "suppliers": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Supplier"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/council-spend/councils": {
+      "get": {
+        "summary": "Councils covered, with row counts and latest period",
+        "parameters": [
+          {
+            "name": "financial_year",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Councils",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data_notice": {
+                      "type": "string"
+                    },
+                    "generated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "financial_years": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "councils": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/council-spend/coverage": {
+      "get": {
+        "summary": "Coverage and freshness per council, match rates, last ingest time",
+        "responses": {
+          "200": {
+            "description": "Coverage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data_notice": {
+                      "type": "string"
+                    },
+                    "generated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "councils": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/council-spend/bulk/{financial_year}.csv.gz": {
+      "get": {
+        "summary": "Bulk download of one financial year (gzipped CSV, streamed)",
+        "parameters": [
+          {
+            "name": "financial_year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gzipped CSV with one row per payment (columns as the Payment schema). The X-Data-Notice header carries the attribution.",
+            "headers": {
+              "X-Data-Notice": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/gzip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Your 3D7 API key for this API."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "payment_id": {
+            "type": "string"
+          },
+          "council_id": {
+            "type": "string"
+          },
+          "council_name": {
+            "type": "string"
+          },
+          "ons_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payment_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "financial_year": {
+            "type": "string"
+          },
+          "supplier_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As published; null when redacted"
+          },
+          "supplier_redacted": {
+            "type": "boolean"
+          },
+          "supplier_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "company_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "company_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "match_method": {
+            "type": "string",
+            "enum": [
+              "published_company_number",
+              "exact_name",
+              "previous_name",
+              "trading_name",
+              "ambiguous",
+              "public_body",
+              "unmatched",
+              "redacted"
+            ]
+          },
+          "amount_gbp": {
+            "type": "number",
+            "description": "Negative for credit notes"
+          },
+          "below_threshold": {
+            "type": "boolean"
+          },
+          "department": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "purpose": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "merchant_category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transaction_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "source_period": {
+            "type": "string"
+          }
+        }
+      },
+      "Supplier": {
+        "type": "object",
+        "properties": {
+          "supplier_key": {
+            "type": "string"
+          },
+          "supplier_name": {
+            "type": "string"
+          },
+          "company_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "company_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "match_method": {
+            "type": "string"
+          },
+          "payment_count": {
+            "type": "integer"
+          },
+          "total_gbp": {
+            "type": "number"
+          },
+          "council_count": {
+            "type": "integer"
+          },
+          "councils": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "first_payment_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "last_payment_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid parameters",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The key is revoked (`key_revoked`) or belongs to a different API (`wrong_api_scope`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Unknown council, route or financial year",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Not configured (secret or bucket unset) or data temporarily unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "No API key (`missing_api_key`) or an unknown key (`invalid_api_key`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PaymentPastDue": {
+        "description": "The paid plan for this key is past due (`payment_past_due`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "QuotaExceeded": {
+        "description": "The monthly call allowance for this key is used up (`quota_exceeded`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "BadGateway": {
+        "description": "The data service is temporarily unavailable (`upstream_unavailable`). Please retry.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

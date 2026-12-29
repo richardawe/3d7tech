@@ -2,4 +2,22 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
+# AI crawlers and assistants: the public pages, /llms.txt, /llms-full.txt and /apis/openapi/
+# are open. /api/ is the site's private form backend, not the data APIs (api.3d7tech.com).
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+
 Sitemap: https://3d7tech.com/sitemap-index.xml

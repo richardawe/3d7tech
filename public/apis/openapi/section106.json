@@ -1,0 +1,1697 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Section 106 and CIL API for England",
+    "version": "0.1.0",
+    "description": "Developer contributions (Section 106 planning obligations and the Community Infrastructure\nLevy) for England, served read-only from a database that is\nrebuilt about once a year.\n\n* The official planning.data.gov.uk developer-agreement, contribution and transaction rows,\n  joined to council names, with raw and normalised type, status and purpose.\n* Headline totals from each council's Infrastructure Funding Statement (IFS) for all 327\n  English authorities in the registry (296 local planning authority councils, 10 national\n  park authorities and 21 two-tier county councils), extracted by fixed rules, never guessed.\n  Every figure carries its source URL, a locator (PDF page, table row, or sheet and cell),\n  the extraction method and a confidence.\n* A coverage status for every registry council.\n\nConfidence: `low` and `needs-review` figures are stored but left out of results unless\n`include_low_confidence=true`.\n\nPaging: `limit` defaults to 50 and is capped at 200 (larger values are clamped); `offset`\nstarts at 0. List responses report `has_more` instead of a total count.\n\nAuthentication: send your API key in the `X-API-Key` header (or `Authorization: Bearer <key>`). A key works for one API only. Get a free key at https://3d7tech.com/apis/section106/#pricing. Free during launch month, paid plans from 29 January 2027.\n\nEvery error is JSON: `{\"error\": {\"code\": \"...\", \"message\": \"...\"}}`.",
+    "contact": {
+      "name": "3D7 Technologies",
+      "url": "https://3d7tech.com/apis/section106/"
+    }
+  },
+  "externalDocs": {
+    "description": "Section 106 and CIL API for England on 3d7tech.com",
+    "url": "https://3d7tech.com/apis/section106/"
+  },
+  "servers": [
+    {
+      "url": "https://api.3d7tech.com"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Councils",
+      "description": "Registry councils, coverage and IFS headline totals."
+    },
+    {
+      "name": "Official data",
+      "description": "Agreement, contribution and transaction rows."
+    }
+  ],
+  "paths": {
+    "/v1/section106/councils": {
+      "get": {
+        "tags": [
+          "Councils"
+        ],
+        "operationId": "listCouncils",
+        "summary": "List registry councils with coverage status",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/role"
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "description": "English region name, e.g. London or South East (case-insensitive).",
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          {
+            "name": "authority_type",
+            "in": "query",
+            "description": "Authority type code.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CTY",
+                "LBO",
+                "MD",
+                "NMD",
+                "UA",
+                "NP",
+                "CC"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/status"
+          },
+          {
+            "name": "has_data",
+            "in": "query",
+            "description": "true for councils with any agreements, contributions, transactions or IFS totals; false for none.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of councils.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "pagination",
+                    "attribution",
+                    "snapshot_built_at"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Council"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "attribution": {
+                      "$ref": "#/components/schemas/Attribution"
+                    },
+                    "snapshot_built_at": {
+                      "$ref": "#/components/schemas/SnapshotBuiltAt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/section106/councils/{council_id}": {
+      "get": {
+        "tags": [
+          "Councils"
+        ],
+        "operationId": "getCouncil",
+        "summary": "One council, its IFS totals by year, and its sources",
+        "parameters": [
+          {
+            "name": "council_id",
+            "in": "path",
+            "required": true,
+            "description": "GSS code, e.g. E08000035 (Leeds).",
+            "schema": {
+              "type": "string",
+              "pattern": "^E[0-9]{8}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/year"
+          },
+          {
+            "$ref": "#/components/parameters/include_low_confidence"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The council.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "council",
+                    "ifs_totals",
+                    "sources",
+                    "include_low_confidence",
+                    "attribution",
+                    "snapshot_built_at"
+                  ],
+                  "properties": {
+                    "council": {
+                      "$ref": "#/components/schemas/CouncilDetail"
+                    },
+                    "ifs_totals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "reporting_year": {
+                            "type": "string"
+                          },
+                          "totals": {
+                            "type": "array",
+                            "items": {
+                              "$ref": "#/components/schemas/CouncilTotal"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Source"
+                      }
+                    },
+                    "include_low_confidence": {
+                      "type": "boolean"
+                    },
+                    "attribution": {
+                      "$ref": "#/components/schemas/Attribution"
+                    },
+                    "snapshot_built_at": {
+                      "$ref": "#/components/schemas/SnapshotBuiltAt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/section106/ifs": {
+      "get": {
+        "tags": [
+          "Councils"
+        ],
+        "operationId": "listIfsTotals",
+        "summary": "Headline IFS totals with source URL, locator, method and confidence",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/council"
+          },
+          {
+            "$ref": "#/components/parameters/role"
+          },
+          {
+            "$ref": "#/components/parameters/year"
+          },
+          {
+            "name": "levy",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "s106",
+                "cil",
+                "neighbourhood_cil",
+                "mayoral_cil"
+              ]
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "secured",
+                "received",
+                "allocated",
+                "spent",
+                "retained",
+                "returned"
+              ]
+            }
+          },
+          {
+            "name": "confidence",
+            "in": "query",
+            "description": "low and needs-review need include_low_confidence=true (400 otherwise).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low",
+                "needs-review"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/include_low_confidence"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of IFS totals.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "pagination",
+                    "include_low_confidence",
+                    "attribution",
+                    "snapshot_built_at"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/IfsTotal"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "include_low_confidence": {
+                      "type": "boolean"
+                    },
+                    "attribution": {
+                      "$ref": "#/components/schemas/Attribution"
+                    },
+                    "snapshot_built_at": {
+                      "$ref": "#/components/schemas/SnapshotBuiltAt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/section106/agreements": {
+      "get": {
+        "tags": [
+          "Official data"
+        ],
+        "operationId": "listAgreements",
+        "summary": "Developer agreement rows",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/council"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Normalised agreement type.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "section-106",
+                "section-106a",
+                "unilateral-undertaking",
+                "deed-of-variation",
+                "community-infrastructure-levy",
+                "section-278",
+                "section-111",
+                "other"
+              ]
+            }
+          },
+          {
+            "name": "planning_application",
+            "in": "query",
+            "description": "Exact planning application reference.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Earliest agreement start date (YYYY-MM-DD).",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Latest agreement start date (YYYY-MM-DD).",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "include_historical",
+            "in": "query",
+            "description": "Include rows of ended organisations (e.g. Cumbria County Council). Default false.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of agreements.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "pagination",
+                    "include_historical",
+                    "attribution",
+                    "snapshot_built_at"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Agreement"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "include_historical": {
+                      "type": "boolean"
+                    },
+                    "attribution": {
+                      "$ref": "#/components/schemas/Attribution"
+                    },
+                    "snapshot_built_at": {
+                      "$ref": "#/components/schemas/SnapshotBuiltAt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/section106/contributions": {
+      "get": {
+        "tags": [
+          "Official data"
+        ],
+        "operationId": "listContributions",
+        "summary": "Developer agreement contribution rows",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/council"
+          },
+          {
+            "name": "agreement",
+            "in": "query",
+            "description": "agreement_id, e.g. E07000223:AWDM/0001/20.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "description": "Normalised purpose.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "affordable-housing",
+                "bonds",
+                "community-facilities",
+                "community-infrastructure-levy",
+                "digital-infrastructure",
+                "economic-development",
+                "education",
+                "flood-and-water-management",
+                "green-infrastructure",
+                "health",
+                "highways",
+                "land",
+                "mayoral-community-infrastructure-levy",
+                "monitoring-fees",
+                "neighbourhood-community-infrastructure-levy",
+                "open-space-and-leisure",
+                "strategic-community-infrastructure-levy",
+                "transport-and-travel",
+                "waste-and-recycling",
+                "other"
+              ]
+            }
+          },
+          {
+            "name": "min_amount",
+            "in": "query",
+            "description": "Minimum amount in pounds.",
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          {
+            "$ref": "#/components/parameters/year"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of contributions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "pagination",
+                    "attribution",
+                    "snapshot_built_at"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Contribution"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "attribution": {
+                      "$ref": "#/components/schemas/Attribution"
+                    },
+                    "snapshot_built_at": {
+                      "$ref": "#/components/schemas/SnapshotBuiltAt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/section106/transactions": {
+      "get": {
+        "tags": [
+          "Official data"
+        ],
+        "operationId": "listTransactions",
+        "summary": "Developer agreement transaction rows",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/council"
+          },
+          {
+            "name": "contribution",
+            "in": "query",
+            "description": "contribution_id.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Normalised funding status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "secured",
+                "received",
+                "allocated",
+                "spent",
+                "transferred",
+                "returned",
+                "delivered",
+                "invoiced",
+                "other"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/year"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of transactions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "pagination",
+                    "attribution",
+                    "snapshot_built_at"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Transaction"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "attribution": {
+                      "$ref": "#/components/schemas/Attribution"
+                    },
+                    "snapshot_built_at": {
+                      "$ref": "#/components/schemas/SnapshotBuiltAt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/section106/unspent": {
+      "get": {
+        "tags": [
+          "Councils"
+        ],
+        "operationId": "listUnspent",
+        "summary": "Retained or held balances, one per council",
+        "description": "Uses only printed `retained` figures (money held at the end of the reporting year). Nothing\nis derived from other figures. Without `year`, each council's latest year with a retained\nfigure is used. County and district balances are separate money; `summary.by_role` keeps\nthem apart.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/council"
+          },
+          {
+            "$ref": "#/components/parameters/role"
+          },
+          {
+            "$ref": "#/components/parameters/year"
+          },
+          {
+            "name": "levy",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "s106",
+                "cil",
+                "neighbourhood_cil",
+                "mayoral_cil"
+              ],
+              "default": "s106"
+            }
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "council"
+              ],
+              "default": "council"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/include_low_confidence"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Balances.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "pagination",
+                    "summary",
+                    "group_by",
+                    "include_low_confidence",
+                    "attribution",
+                    "snapshot_built_at"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Unspent"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "councils": {
+                          "type": "integer"
+                        },
+                        "total_gbp": {
+                          "type": "number"
+                        },
+                        "by_role": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "councils": {
+                                "type": "integer"
+                              },
+                              "total_gbp": {
+                                "type": "number"
+                              }
+                            }
+                          }
+                        },
+                        "levy": {
+                          "type": "string"
+                        },
+                        "metric": {
+                          "type": "string"
+                        },
+                        "year": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "group_by": {
+                      "type": "string"
+                    },
+                    "include_low_confidence": {
+                      "type": "boolean"
+                    },
+                    "attribution": {
+                      "$ref": "#/components/schemas/Attribution"
+                    },
+                    "snapshot_built_at": {
+                      "$ref": "#/components/schemas/SnapshotBuiltAt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/section106/coverage": {
+      "get": {
+        "tags": [
+          "Councils"
+        ],
+        "operationId": "getCoverage",
+        "summary": "Counts by coverage status, official vs added, and the councils in each status",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/year"
+          },
+          {
+            "$ref": "#/components/parameters/role"
+          },
+          {
+            "$ref": "#/components/parameters/status"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Coverage.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "total",
+                    "counts",
+                    "official_vs_added",
+                    "councils",
+                    "attribution",
+                    "snapshot_built_at"
+                  ],
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "counts": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer"
+                      }
+                    },
+                    "official_vs_added": {
+                      "type": "object",
+                      "properties": {
+                        "in_official_agreement_data": {
+                          "type": "integer"
+                        },
+                        "extracted_ifs_not_in_official_data": {
+                          "type": "integer"
+                        },
+                        "covered_by_either": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "councils": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "council_id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "role": {
+                              "type": "string"
+                            },
+                            "latest_reporting_year": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "attribution": {
+                      "$ref": "#/components/schemas/Attribution"
+                    },
+                    "snapshot_built_at": {
+                      "$ref": "#/components/schemas/SnapshotBuiltAt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "council": {
+        "name": "council",
+        "in": "query",
+        "description": "GSS code(s), comma-separated or repeated (max 50), e.g. E08000035.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "role": {
+        "name": "role",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "lpa",
+            "national-park",
+            "county-two-tier"
+          ]
+        }
+      },
+      "status": {
+        "name": "status",
+        "in": "query",
+        "description": "Coverage status.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "extracted",
+            "extracted-low-confidence",
+            "found-no-totals",
+            "scanned-unreadable",
+            "not-published-latest",
+            "not-found",
+            "blocked",
+            "fetch-failed"
+          ]
+        }
+      },
+      "year": {
+        "name": "year",
+        "in": "query",
+        "description": "Reporting year, e.g. 2024/25 (2024-25 and 2024 are accepted too).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "include_low_confidence": {
+        "name": "include_low_confidence",
+        "in": "query",
+        "description": "Include low and needs-review figures. Default false.",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "limit": {
+        "name": "limit",
+        "in": "query",
+        "description": "Page size, default 50, capped at 200.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 50
+        }
+      },
+      "offset": {
+        "name": "offset",
+        "in": "query",
+        "description": "Rows to skip, default 0.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "A query parameter is invalid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The key is revoked (`key_revoked`) or belongs to a different API (`wrong_api_scope`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No such record.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Not configured (no secret or no database) or the data store is unavailable.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "No API key (`missing_api_key`) or an unknown key (`invalid_api_key`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PaymentPastDue": {
+        "description": "The paid plan for this key is past due (`payment_past_due`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "QuotaExceeded": {
+        "description": "The monthly call allowance for this key is used up (`quota_exceeded`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "BadGateway": {
+        "description": "The data service is temporarily unavailable (`upstream_unavailable`). Please retry.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Attribution": {
+        "type": "string",
+        "enum": [
+          "Contains public sector information licensed under the Open Government Licence v3.0. Council documents remain the copyright of the publishing council; source URLs are given per record."
+        ]
+      },
+      "SnapshotBuiltAt": {
+        "type": "string",
+        "nullable": true,
+        "description": "When the database snapshot was built (UTC, ISO 8601)."
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "returned": {
+            "type": "integer"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Council": {
+        "type": "object",
+        "properties": {
+          "council_id": {
+            "type": "string"
+          },
+          "organisation_entity": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "authority_type": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "in_official_agreements": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "latest_reporting_year": {
+            "type": "string",
+            "nullable": true
+          },
+          "has_agreements": {
+            "type": "boolean"
+          },
+          "has_contributions": {
+            "type": "boolean"
+          },
+          "has_transactions": {
+            "type": "boolean"
+          },
+          "has_ifs_totals": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CouncilDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Council"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "coverage": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "latest_reporting_year": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "source_url": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "kind": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "notes": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CouncilTotal": {
+        "type": "object",
+        "properties": {
+          "reporting_year": {
+            "type": "string"
+          },
+          "levy": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "amount_gbp": {
+            "type": "number",
+            "nullable": true
+          },
+          "units": {
+            "type": "integer",
+            "nullable": true
+          },
+          "confidence": {
+            "type": "string"
+          },
+          "extraction": {
+            "type": "string"
+          },
+          "source_locator": {
+            "type": "string"
+          },
+          "label_text": {
+            "type": "string",
+            "nullable": true
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reporting_year": {
+            "type": "string",
+            "nullable": true
+          },
+          "parse_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "retrieved_at": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "nullable": true
+          },
+          "licence": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "IfsTotal": {
+        "type": "object",
+        "properties": {
+          "ifs_total_id": {
+            "type": "string"
+          },
+          "council_id": {
+            "type": "string"
+          },
+          "council_name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "reporting_year": {
+            "type": "string"
+          },
+          "levy": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "amount_gbp": {
+            "type": "number",
+            "nullable": true
+          },
+          "units": {
+            "type": "integer",
+            "nullable": true
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "needs-review"
+            ]
+          },
+          "extraction": {
+            "type": "string",
+            "enum": [
+              "schedule2_label",
+              "table",
+              "sentence",
+              "manual"
+            ]
+          },
+          "source_locator": {
+            "type": "string"
+          },
+          "label_text": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount_text": {
+            "type": "string",
+            "nullable": true,
+            "description": "The amount exactly as printed."
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "source_kind": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Reasons behind the confidence."
+          }
+        }
+      },
+      "Agreement": {
+        "type": "object",
+        "properties": {
+          "agreement_id": {
+            "type": "string"
+          },
+          "council_id": {
+            "type": "string"
+          },
+          "council_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "reference": {
+            "type": "string"
+          },
+          "planning_application": {
+            "type": "string",
+            "nullable": true
+          },
+          "agreement_type": {
+            "type": "string"
+          },
+          "agreement_type_raw": {
+            "type": "string"
+          },
+          "start_date": {
+            "type": "string",
+            "nullable": true
+          },
+          "end_date": {
+            "type": "string",
+            "nullable": true
+          },
+          "document_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "historical": {
+            "type": "boolean"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_locator": {
+            "type": "string",
+            "nullable": true
+          },
+          "source_url": {
+            "type": "string"
+          }
+        }
+      },
+      "Contribution": {
+        "type": "object",
+        "properties": {
+          "contribution_id": {
+            "type": "string"
+          },
+          "agreement_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "council_id": {
+            "type": "string"
+          },
+          "council_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "purpose_raw": {
+            "type": "string"
+          },
+          "amount_gbp": {
+            "type": "number",
+            "nullable": true
+          },
+          "units": {
+            "type": "integer",
+            "nullable": true
+          },
+          "site_address": {
+            "type": "string",
+            "nullable": true
+          },
+          "ward": {
+            "type": "string",
+            "nullable": true
+          },
+          "start_date": {
+            "type": "string",
+            "nullable": true
+          },
+          "reporting_year": {
+            "type": "string",
+            "nullable": true
+          },
+          "historical": {
+            "type": "boolean"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_locator": {
+            "type": "string",
+            "nullable": true
+          },
+          "source_url": {
+            "type": "string"
+          }
+        }
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "transaction_id": {
+            "type": "string"
+          },
+          "contribution_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "council_id": {
+            "type": "string"
+          },
+          "council_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "status_raw": {
+            "type": "string"
+          },
+          "amount_gbp": {
+            "type": "number",
+            "nullable": true
+          },
+          "units": {
+            "type": "integer",
+            "nullable": true
+          },
+          "transaction_date": {
+            "type": "string",
+            "nullable": true
+          },
+          "reporting_year": {
+            "type": "string",
+            "nullable": true
+          },
+          "historical": {
+            "type": "boolean"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_locator": {
+            "type": "string",
+            "nullable": true
+          },
+          "source_url": {
+            "type": "string"
+          }
+        }
+      },
+      "Unspent": {
+        "type": "object",
+        "properties": {
+          "ifs_total_id": {
+            "type": "string"
+          },
+          "council_id": {
+            "type": "string"
+          },
+          "council_name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "reporting_year": {
+            "type": "string"
+          },
+          "levy": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "retained"
+            ]
+          },
+          "amount_gbp": {
+            "type": "number"
+          },
+          "confidence": {
+            "type": "string"
+          },
+          "extraction": {
+            "type": "string"
+          },
+          "source_locator": {
+            "type": "string"
+          },
+          "label_text": {
+            "type": "string",
+            "nullable": true
+          },
+          "source_url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Your 3D7 API key for this API."
+      }
+    }
+  }
+}

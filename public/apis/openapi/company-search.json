@@ -1,0 +1,1169 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "UK and Norway Company Search API",
+    "version": "0.1.0",
+    "description": "`/v1/company-search/lookup` and `/v1/company-search/new` read the official Companies House (UK) and Brønnøysund Register Centre (Norway) APIs directly, with short caches.\n\nData notices. GB records: \"Source: Companies House public register. Not endorsed by Companies House.\" Companies House imposes no rules or requirements on how the information on the public register is used (this is not an Open Government Licence claim). NO records: \"Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Brønnøysund Register Centre. Data has been normalised by this API. Licence: https://data.norge.no/nlod/en/2.0\".\n\nPersonal data: officers are off by default and, when requested, carry only name, role, role_code, appointed_on, resigned_on, active and officer_type. Dates of birth, nationality, country of residence, occupation, addresses and identity-verification fields are never returned. Norwegian sole proprietorships (ENK) are excluded by default.\n\nAuthentication: send your API key in the `X-API-Key` header (or `Authorization: Bearer <key>`). A key works for one API only. Get a free key at https://3d7tech.com/apis/company-search/#pricing. Free during launch month, paid plans from 29 January 2027.\n\nEvery error is JSON: `{\"error\": {\"code\": \"...\", \"message\": \"...\"}}`.",
+    "contact": {
+      "name": "3D7 Technologies",
+      "url": "https://3d7tech.com/apis/company-search/"
+    }
+  },
+  "externalDocs": {
+    "description": "UK and Norway Company Search API on 3d7tech.com",
+    "url": "https://3d7tech.com/apis/company-search/"
+  },
+  "servers": [
+    {
+      "url": "https://api.3d7tech.com"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Companies",
+      "description": "UK (Companies House) and Norway (Brreg) company registers."
+    }
+  ],
+  "paths": {
+    "/v1/company-search/lookup": {
+      "get": {
+        "tags": [
+          "Companies"
+        ],
+        "operationId": "lookupCompanies",
+        "summary": "Look up UK and Norwegian companies by number or name",
+        "description": "Give company numbers (UK 8-character, e.g. `00445790` or `SC123456`; Norwegian 9-digit\norganisation numbers, e.g. `923609016` or `NO 923 609 016 MVA`) and/or names. The\ncountry is detected from the number format. At most 20 numbers and names together per\ncall (5 on the Basic plan); more is a 400. Partial failures return 200 with an\n`errors` array.\n",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "query",
+            "description": "Company / organisation number. Repeat the parameter or separate with commas.",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "example": [
+              "00445790",
+              "923609016"
+            ]
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Company name to search (max 160 characters). Repeat for several names.",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 160
+              }
+            }
+          },
+          {
+            "$ref": "#/components/parameters/countries"
+          },
+          {
+            "name": "matches_per_name",
+            "in": "query",
+            "description": "Companies returned per name, best match first. Larger values are reduced to 5.",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "include_inactive",
+            "in": "query",
+            "description": "Include dissolved / liquidated companies.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "$ref": "#/components/parameters/include_officers"
+          },
+          {
+            "$ref": "#/components/parameters/include_filings"
+          },
+          {
+            "$ref": "#/components/parameters/max_officers_per_company"
+          },
+          {
+            "$ref": "#/components/parameters/max_filings_per_company"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Companies found, plus not-found, invalid and per-item errors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/company-search/new": {
+      "get": {
+        "tags": [
+          "Companies"
+        ],
+        "operationId": "newCompanies",
+        "summary": "Newly incorporated UK and newly registered Norwegian companies",
+        "description": "Companies incorporated (GB) or registered (NO) in a date window of at most 92 days,\nnewest first. \"Today\" is Europe/London for GB and Europe/Oslo for NO. At most 50\nresults per call.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/countries"
+          },
+          {
+            "name": "incorporated_from",
+            "in": "query",
+            "description": "Start date (YYYY-MM-DD). If empty, `last_days` is used.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "incorporated_to",
+            "in": "query",
+            "description": "End date (YYYY-MM-DD). Default today; future dates are reduced to today.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "last_days",
+            "in": "query",
+            "description": "Window length in days when `incorporated_from` is empty.",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 92
+            }
+          },
+          {
+            "name": "sic_codes",
+            "in": "query",
+            "description": "UK SIC 2007 codes (5 digits) or 2-4 digit prefixes, comma-separated (GB only).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "62,63110"
+          },
+          {
+            "name": "nace_codes",
+            "in": "query",
+            "description": "Norwegian industry codes such as 62, 62.1 or 62.100, comma-separated (NO only).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "description": "GB - Companies House location text; NO - municipality (kommune) number or name.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "company_types",
+            "in": "query",
+            "description": "Companies House types (e.g. ltd, llp, plc) and/or Brreg organisation forms (e.g. AS, NUF), comma-separated.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_sole_proprietorships",
+            "in": "query",
+            "description": "Include Norwegian sole proprietorships (ENK).",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "active_only",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "$ref": "#/components/parameters/include_officers"
+          },
+          {
+            "$ref": "#/components/parameters/include_filings"
+          },
+          {
+            "$ref": "#/components/parameters/max_officers_per_company"
+          },
+          {
+            "$ref": "#/components/parameters/max_filings_per_company"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Larger values are reduced to 50.",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "New companies.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewCompaniesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Your 3D7 API key for this API."
+      }
+    },
+    "parameters": {
+      "countries": {
+        "name": "countries",
+        "in": "query",
+        "description": "Registers to use - GB, NO or both (comma-separated or repeated). Default both.",
+        "style": "form",
+        "explode": true,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "GB",
+              "NO"
+            ]
+          }
+        }
+      },
+      "include_officers": {
+        "name": "include_officers",
+        "in": "query",
+        "description": "Add officers (one extra upstream call per company). Personal data is reduced to the allowed fields.",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "include_filings": {
+        "name": "include_filings",
+        "in": "query",
+        "description": "Add recent filings (GB only; one extra upstream call per company).",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "max_officers_per_company": {
+        "name": "max_officers_per_company",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "max_filings_per_company": {
+        "name": "max_filings_per_company",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 25
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid parameter (code `invalid_parameter`) or a register rejected the query (`upstream_rejected`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The key is revoked (`key_revoked`) or belongs to a different API (`wrong_api_scope`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Per-user burst limit (`rate_limited`), the service's daily budget (`daily_budget_exhausted`) or the Companies House rate window. See `Retry-After`. Also returned by the gateway when the monthly call allowance for this key is used up (`quota_exceeded`).",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Seconds to wait."
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Unexpected error (code `internal_error`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "UpstreamUnavailable": {
+        "description": "The official registers could not be reached (code `upstream_unavailable`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Temporarily unavailable - e.g. `snapshot_unavailable` (jobs snapshot missing or stale), `not_configured`, `budget_unavailable`, `subrequest_budget`, `time_budget`. See `Retry-After` when present.",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Seconds to wait."
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "No API key (`missing_api_key`) or an unknown key (`invalid_api_key`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PaymentPastDue": {
+        "description": "The paid plan for this key is past due (`payment_past_due`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "invalid_parameter"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "errors": {
+            "type": "array",
+            "description": "Per-item details (companies routes only, when nothing could be answered).",
+            "items": {
+              "$ref": "#/components/schemas/ErrorEntry"
+            }
+          }
+        }
+      },
+      "LookupResponse": {
+        "type": "object",
+        "required": [
+          "count",
+          "companies",
+          "not_found",
+          "invalid",
+          "errors",
+          "partial",
+          "skipped_inactive",
+          "data_notices"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Company"
+            }
+          },
+          "not_found": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "query",
+                "country"
+              ],
+              "properties": {
+                "query": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string",
+                  "enum": [
+                    "GB",
+                    "NO"
+                  ]
+                }
+              }
+            }
+          },
+          "invalid": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "reason"
+              ],
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorEntry"
+            }
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "skipped_inactive": {
+            "type": "integer"
+          },
+          "data_notices": {
+            "$ref": "#/components/schemas/DataNotices"
+          }
+        }
+      },
+      "NewCompaniesResponse": {
+        "type": "object",
+        "required": [
+          "count",
+          "companies",
+          "windows",
+          "total_available",
+          "truncated",
+          "errors",
+          "partial",
+          "data_notices"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Company"
+            }
+          },
+          "windows": {
+            "type": "object",
+            "description": "The date window used for each register.",
+            "properties": {
+              "GB": {
+                "$ref": "#/components/schemas/DateWindow"
+              },
+              "NO": {
+                "$ref": "#/components/schemas/DateWindow"
+              }
+            }
+          },
+          "total_available": {
+            "type": "object",
+            "description": "Matching companies reported by each register (may exceed `count`).",
+            "properties": {
+              "GB": {
+                "type": "integer"
+              },
+              "NO": {
+                "type": "integer"
+              }
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorEntry"
+            }
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "data_notices": {
+            "$ref": "#/components/schemas/DataNotices"
+          }
+        }
+      },
+      "DateWindow": {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "DataNotices": {
+        "type": "object",
+        "description": "Notice text per register included in the request.",
+        "properties": {
+          "GB": {
+            "type": "string"
+          },
+          "NO": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorEntry": {
+        "type": "object",
+        "required": [
+          "country",
+          "query",
+          "code",
+          "message",
+          "http_status"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "GB",
+              "NO"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "example": "rate_limited"
+          },
+          "message": {
+            "type": "string"
+          },
+          "http_status": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "Company": {
+        "type": "object",
+        "required": [
+          "country",
+          "register",
+          "company_number",
+          "name",
+          "previous_names",
+          "status",
+          "status_normalized",
+          "type",
+          "type_description",
+          "incorporated_on",
+          "registered_on",
+          "dissolved_on",
+          "address",
+          "address_text",
+          "postal_code",
+          "locality",
+          "industry_codes",
+          "industry_primary_code",
+          "industry_primary_description",
+          "employees",
+          "website",
+          "registry_details",
+          "officers",
+          "filings",
+          "match",
+          "source_url",
+          "api_url",
+          "retrieved_at",
+          "data_notice",
+          "warnings"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "GB",
+              "NO"
+            ]
+          },
+          "register": {
+            "type": "string"
+          },
+          "company_number": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "previous_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "status_normalized": {
+            "type": "string",
+            "enum": [
+              "active",
+              "dissolved",
+              "in_liquidation",
+              "insolvency",
+              "other"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "type_description": {
+            "type": "string",
+            "nullable": true
+          },
+          "incorporated_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "registered_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "dissolved_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "address": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Address"
+              }
+            ],
+            "nullable": true,
+            "description": "Registered office / business address of the company (never an officer's address)."
+          },
+          "address_text": {
+            "type": "string",
+            "nullable": true
+          },
+          "postal_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "locality": {
+            "type": "string",
+            "nullable": true
+          },
+          "industry_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IndustryCode"
+            }
+          },
+          "industry_primary_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "industry_primary_description": {
+            "type": "string",
+            "nullable": true
+          },
+          "employees": {
+            "type": "integer",
+            "nullable": true
+          },
+          "website": {
+            "type": "string",
+            "nullable": true
+          },
+          "registry_details": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GbRegistryDetails"
+              },
+              {
+                "$ref": "#/components/schemas/NoRegistryDetails"
+              }
+            ]
+          },
+          "officers": {
+            "type": "array",
+            "nullable": true,
+            "description": "Null unless `include_officers=true`.",
+            "items": {
+              "$ref": "#/components/schemas/Officer"
+            }
+          },
+          "filings": {
+            "type": "array",
+            "nullable": true,
+            "description": "Null unless `include_filings=true` (GB only).",
+            "items": {
+              "$ref": "#/components/schemas/Filing"
+            }
+          },
+          "match": {
+            "$ref": "#/components/schemas/MatchInfo"
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "api_url": {
+            "type": "string"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data_notice": {
+            "type": "string",
+            "description": "Companies House notice on GB records; NLOD 2.0 attribution on NO records."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Address": {
+        "type": "object",
+        "required": [
+          "line1",
+          "line2",
+          "locality",
+          "region",
+          "postal_code",
+          "country"
+        ],
+        "properties": {
+          "line1": {
+            "type": "string",
+            "nullable": true
+          },
+          "line2": {
+            "type": "string",
+            "nullable": true
+          },
+          "locality": {
+            "type": "string",
+            "nullable": true
+          },
+          "region": {
+            "type": "string",
+            "nullable": true
+          },
+          "postal_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "IndustryCode": {
+        "type": "object",
+        "required": [
+          "scheme",
+          "code",
+          "description",
+          "description_language"
+        ],
+        "properties": {
+          "scheme": {
+            "type": "string",
+            "enum": [
+              "UK_SIC_2007",
+              "NO_SN2007"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "description_language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "nb"
+            ]
+          }
+        }
+      },
+      "GbRegistryDetails": {
+        "type": "object",
+        "required": [
+          "jurisdiction",
+          "has_charges",
+          "has_insolvency_history",
+          "accounts_next_due",
+          "accounts_overdue",
+          "confirmation_statement_next_due",
+          "confirmation_statement_overdue",
+          "last_accounts_made_up_to"
+        ],
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "nullable": true
+          },
+          "has_charges": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "has_insolvency_history": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "accounts_next_due": {
+            "type": "string",
+            "nullable": true
+          },
+          "accounts_overdue": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "confirmation_statement_next_due": {
+            "type": "string",
+            "nullable": true
+          },
+          "confirmation_statement_overdue": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "last_accounts_made_up_to": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "NoRegistryDetails": {
+        "type": "object",
+        "required": [
+          "vat_registered",
+          "in_foretaksregisteret",
+          "latest_annual_accounts_year",
+          "parent_organisation_number",
+          "institutional_sector_code",
+          "bankruptcy_date"
+        ],
+        "properties": {
+          "vat_registered": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "in_foretaksregisteret": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "latest_annual_accounts_year": {
+            "type": "integer",
+            "nullable": true
+          },
+          "parent_organisation_number": {
+            "type": "string",
+            "nullable": true
+          },
+          "institutional_sector_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankruptcy_date": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Officer": {
+        "type": "object",
+        "description": "Only these fields are ever returned. No date of birth, nationality, residence, occupation or address.",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "role",
+          "role_code",
+          "appointed_on",
+          "resigned_on",
+          "active",
+          "officer_type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "role_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "appointed_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "resigned_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "officer_type": {
+            "type": "string",
+            "enum": [
+              "person",
+              "company"
+            ]
+          }
+        }
+      },
+      "Filing": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "category",
+          "type",
+          "description",
+          "transaction_id",
+          "document_url"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "transaction_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "document_url": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "MatchInfo": {
+        "type": "object",
+        "required": [
+          "query",
+          "query_type",
+          "type",
+          "rank"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "nullable": true
+          },
+          "query_type": {
+            "type": "string",
+            "enum": [
+              "number",
+              "name",
+              "new_companies"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "exact_number",
+              "exact_name",
+              "search_rank",
+              "feed"
+            ]
+          },
+          "rank": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      }
+    }
+  }
+}
