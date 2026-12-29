@@ -17,6 +17,8 @@ import {
   type ApiSlug,
 } from '../../data/apis';
 import { SITE_URL } from '../../data/company';
+import { API_SEO, apiFaqs, faqLd, launchOffer } from '../../data/apis-seo';
+import Faq from '../Faq.astro';
 import '../../styles/apis.css';
 
 interface Props {
@@ -42,10 +44,22 @@ const productLd = {
   url: `${SITE_URL}${api.path}`,
   documentation: `${SITE_URL}${api.path}#endpoints`,
   provider: { '@id': `${SITE_URL}/#organization` },
+  offers: launchOffer(`${SITE_URL}${api.path}#pricing`),
 };
+
+const seo = API_SEO[api.slug];
+const faqs = apiFaqs(api);
 ---
 
-<Base title={api.title} description={api.description} path={api.path} breadcrumbs={crumbs} jsonLd={[productLd]}>
+<Base
+  title={api.title}
+  description={api.description}
+  path={api.path}
+  breadcrumbs={crumbs}
+  jsonLd={[productLd, faqLd(faqs)]}
+  ogImage={seo.ogImage}
+  ogImageAlt={seo.ogImageAlt}
+>
   <PageHero label="Data & APIs" crumbs={crumbs}>
     <h1>{api.h1}</h1>
     <p class="lede">{api.lede}</p>
@@ -85,6 +99,7 @@ const productLd = {
           Base URL <code>{GATEWAY_URL}</code>. Send your key in the <code>{KEY_HEADER}</code> header. Every endpoint is a
           GET request.
         </p>
+        <p class="base-url">OpenAPI description: <a href={seo.openapi}>{seo.openapi}</a></p>
       </div>
       <div class="endpoint-table">
         {
@@ -152,6 +167,8 @@ const productLd = {
       <ApiPricing client:visible api={api.slug} apiName={api.name} plans={PLANS.map((p) => ({ ...p }))} scope={PLAN_SCOPE} />
     </div>
   </section>
+
+  <Faq items={faqs} heading={`Questions about the ${api.short} API`} />
 
   <section class="section" id="extract" aria-labelledby="extract-h">
     <div class="wrap">

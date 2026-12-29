@@ -1,0 +1,707 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "UK Visa Sponsor Jobs API",
+    "version": "0.1.0",
+    "description": "Search a cached snapshot of public UK job postings (Greenhouse, Lever and Ashby boards), refreshed about once a day. Each job carries a visa-sponsor flag matched against the gov.uk Register of licensed sponsors: workers. A sponsor licence does not mean the specific role is eligible for sponsorship.\n\nJob content belongs to the employers. The visa-sponsor flag contains public sector information licensed under the Open Government Licence v3.0 (UK Home Office).\n\nAuthentication: send your API key in the `X-API-Key` header (or `Authorization: Bearer <key>`). A key works for one API only. Get a free key at https://3d7tech.com/apis/visa-sponsor-jobs/#pricing. Free during launch month, paid plans from 29 January 2027.\n\nEvery error is JSON: `{\"error\": {\"code\": \"...\", \"message\": \"...\"}}`.",
+    "contact": {
+      "name": "3D7 Technologies",
+      "url": "https://3d7tech.com/apis/visa-sponsor-jobs/"
+    }
+  },
+  "externalDocs": {
+    "description": "UK Visa Sponsor Jobs API on 3d7tech.com",
+    "url": "https://3d7tech.com/apis/visa-sponsor-jobs/"
+  },
+  "servers": [
+    {
+      "url": "https://api.3d7tech.com"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Jobs",
+      "description": "Cached UK jobs snapshot."
+    }
+  ],
+  "paths": {
+    "/v1/visa-sponsor-jobs": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "searchJobs",
+        "summary": "Search the cached UK jobs snapshot",
+        "description": "Filters a snapshot of the most recently posted UK jobs (about 2,000), refreshed about\nonce a day. Keyword matching is a case-insensitive substring match on the title (and\nthe description when `search_in_description=true`). If the snapshot is missing or older\nthan 36 hours the API answers 503 with `Retry-After`.\n",
+        "parameters": [
+          {
+            "name": "keywords",
+            "in": "query",
+            "description": "Comma-separated keywords (max 10, each up to 100 characters). A job matches if any keyword appears in its title.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "engineer,developer"
+          },
+          {
+            "name": "search_in_description",
+            "in": "query",
+            "description": "Also match keywords against the job description (slower; capped at 200 description reads per call, see `truncated`).",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "description": "ISO 3166 alpha-2 country code of the job.",
+            "schema": {
+              "type": "string",
+              "default": "GB",
+              "minLength": 2,
+              "maxLength": 2
+            }
+          },
+          {
+            "name": "remote",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "any",
+                "remote",
+                "onsite"
+              ],
+              "default": "any"
+            }
+          },
+          {
+            "name": "visa_sponsor_only",
+            "in": "query",
+            "description": "Only jobs whose employer matched the gov.uk Register of licensed sponsors.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "description": "Case-insensitive substring of the job location (max 100 characters).",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "example": "london"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Results per page. Larger values are reduced to 50.",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "include_description",
+            "in": "query",
+            "description": "Add the plain-text `description` to each returned job.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching jobs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/visa-sponsor-jobs/jobs": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "searchJobsLongPath",
+        "summary": "Search the cached UK jobs snapshot (longer path)",
+        "description": "The same search as `/v1/visa-sponsor-jobs`, at its longer path.",
+        "parameters": [
+          {
+            "name": "keywords",
+            "in": "query",
+            "description": "Comma-separated keywords (max 10, each up to 100 characters). A job matches if any keyword appears in its title.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "engineer,developer"
+          },
+          {
+            "name": "search_in_description",
+            "in": "query",
+            "description": "Also match keywords against the job description (slower; capped at 200 description reads per call, see `truncated`).",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "description": "ISO 3166 alpha-2 country code of the job.",
+            "schema": {
+              "type": "string",
+              "default": "GB",
+              "minLength": 2,
+              "maxLength": 2
+            }
+          },
+          {
+            "name": "remote",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "any",
+                "remote",
+                "onsite"
+              ],
+              "default": "any"
+            }
+          },
+          {
+            "name": "visa_sponsor_only",
+            "in": "query",
+            "description": "Only jobs whose employer matched the gov.uk Register of licensed sponsors.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "description": "Case-insensitive substring of the job location (max 100 characters).",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "example": "london"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Results per page. Larger values are reduced to 50.",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "include_description",
+            "in": "query",
+            "description": "Add the plain-text `description` to each returned job.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching jobs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentPastDue"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Your 3D7 API key for this API."
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid parameter (code `invalid_parameter`) or a register rejected the query (`upstream_rejected`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The key is revoked (`key_revoked`) or belongs to a different API (`wrong_api_scope`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Per-user burst limit (`rate_limited`), the service's daily budget (`daily_budget_exhausted`) or the Companies House rate window. See `Retry-After`. Also returned by the gateway when the monthly call allowance for this key is used up (`quota_exceeded`).",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Seconds to wait."
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Unexpected error (code `internal_error`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Temporarily unavailable - e.g. `snapshot_unavailable` (jobs snapshot missing or stale), `not_configured`, `budget_unavailable`, `subrequest_budget`, `time_budget`. See `Retry-After` when present.",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Seconds to wait."
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "No API key (`missing_api_key`) or an unknown key (`invalid_api_key`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PaymentPastDue": {
+        "description": "The paid plan for this key is past due (`payment_past_due`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "BadGateway": {
+        "description": "The data service is temporarily unavailable (`upstream_unavailable`). Please retry.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "invalid_parameter"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "errors": {
+            "type": "array",
+            "description": "Per-item details (companies routes only, when nothing could be answered).",
+            "items": {
+              "$ref": "#/components/schemas/ErrorEntry"
+            }
+          }
+        }
+      },
+      "JobsResponse": {
+        "type": "object",
+        "required": [
+          "snapshot_updated_at",
+          "count",
+          "total_matches",
+          "truncated",
+          "jobs",
+          "data_notice",
+          "sources"
+        ],
+        "properties": {
+          "snapshot_updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Jobs in this page."
+          },
+          "total_matches": {
+            "type": "integer",
+            "description": "Matches found. A lower bound when `truncated` is true."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when not every shard was read (the page was already full), a shard was missing, or the description lookup cap was reached."
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Job"
+            }
+          },
+          "data_notice": {
+            "type": "string",
+            "description": "Source",
+            "sponsor-flag and licence notice.": null
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceCredit"
+            }
+          }
+        }
+      },
+      "Job": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "description": "Compact job record (fields as emitted by the jobs feed). Fields with no value may be absent or null.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string",
+            "nullable": true
+          },
+          "company_slug": {
+            "type": "string",
+            "nullable": true
+          },
+          "ats": {
+            "type": "string",
+            "nullable": true,
+            "example": "greenhouse"
+          },
+          "location": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true,
+            "example": "GB"
+          },
+          "remote": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "posted_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "apply_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "job_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "salary_min": {
+            "type": "number",
+            "nullable": true
+          },
+          "salary_max": {
+            "type": "number",
+            "nullable": true
+          },
+          "salary_currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "salary_period": {
+            "type": "string",
+            "nullable": true
+          },
+          "salary_source": {
+            "type": "string",
+            "nullable": true
+          },
+          "department": {
+            "type": "string",
+            "nullable": true
+          },
+          "team": {
+            "type": "string",
+            "nullable": true
+          },
+          "employment_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "visa_sponsor": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "The employer name matched the gov.uk Register of licensed sponsors on `sponsor_register_date`. A sponsor licence does not mean the specific role is eligible for sponsorship."
+          },
+          "sponsor_name_matched": {
+            "type": "string",
+            "nullable": true
+          },
+          "sponsor_route": {
+            "type": "string",
+            "nullable": true
+          },
+          "sponsor_rating": {
+            "type": "string",
+            "nullable": true
+          },
+          "sponsor_source": {
+            "type": "string",
+            "nullable": true
+          },
+          "sponsor_register_date": {
+            "type": "string",
+            "nullable": true
+          },
+          "company_number": {
+            "type": "string",
+            "nullable": true
+          },
+          "company_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "sic_codes": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "incorporated_on": {
+            "type": "string",
+            "nullable": true
+          },
+          "scraped_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Only with `include_description=true`."
+          }
+        }
+      },
+      "SourceCredit": {
+        "type": "object",
+        "required": [
+          "name",
+          "publisher",
+          "url",
+          "licence",
+          "licence_url",
+          "notice"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "licence_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "notice": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorEntry": {
+        "type": "object",
+        "required": [
+          "country",
+          "query",
+          "code",
+          "message",
+          "http_status"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "GB",
+              "NO"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "example": "rate_limited"
+          },
+          "message": {
+            "type": "string"
+          },
+          "http_status": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      }
+    }
+  }
+}

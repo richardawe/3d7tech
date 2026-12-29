@@ -1,5 +1,6 @@
 import { BUILD_SERVICES, COMPANY, FREE_TOOLS, PRODUCTS, SERVICE_STEPS, SITE_URL } from '../data/company';
 import { OPENAI_PARTNER } from '../config/partners';
+import { llmsApisSection } from '../data/apis-seo';
 
 export function GET() {
   const body = `# ${COMPANY.name}
@@ -26,6 +27,8 @@ ${FREE_TOOLS.map((t) => `- [${t.name}](${SITE_URL}${t.path}): ${t.line}`).join('
 
 ${PRODUCTS.map((p) => `- [${p.name}](${p.url}): ${p.line}`).join('\n')}
 
+${llmsApisSection(false)}
+
 ## Key pages
 
 - [Home](${SITE_URL}/): Overview of the programme, free tools and products.
@@ -33,6 +36,7 @@ ${PRODUCTS.map((p) => `- [${p.name}](${p.url}): ${p.line}`).join('\n')}
 - [Work](${SITE_URL}/work/): Our products and client projects.
 - [About](${SITE_URL}/about/): The company and founder Richard Awe.
 - [AI Concierge](${SITE_URL}/ai-concierge/): A personal AI assistant set-up for leaders.
+- [Data & APIs](${SITE_URL}/apis/): Four APIs built on UK public records, with free keys during the launch month.
 - [Data leads](${SITE_URL}/data-leads/): We use public data to help businesses find the right customers at the right time, starting with weekly lists of newly licensed UK visa sponsors.
 - [Contact](${SITE_URL}/contact/): Contact form, call booking, WhatsApp and email.
 - [Privacy policy](${SITE_URL}/privacy/): How we handle your data under UK GDPR.

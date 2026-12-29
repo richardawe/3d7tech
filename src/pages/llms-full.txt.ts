@@ -12,6 +12,7 @@ import {
 } from '../data/company';
 import { DIMENSIONS } from '../data/readiness';
 import { OPENAI_PARTNER } from '../config/partners';
+import { llmsApisSection } from '../data/apis-seo';
 
 export function GET() {
   const body = `# ${COMPANY.name}: full site content
@@ -69,6 +70,8 @@ The readiness check covers five areas: ${DIMENSIONS.map((d) => d.name).join(', '
 ## Our products (${productCountWord()} in production)
 
 ${PRODUCTS.map((p) => `- ${p.name} (${p.url}): ${p.line}`).join('\n')}
+
+${llmsApisSection(true)}
 
 ## Client projects we delivered
 

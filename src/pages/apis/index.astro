@@ -14,6 +14,8 @@ import {
   PLAN_SCOPE,
 } from '../../data/apis';
 import { SITE_URL } from '../../data/company';
+import { CATALOGUE_FAQS, CATALOGUE_OG, faqLd, launchOffer } from '../../data/apis-seo';
+import Faq from '../../components/Faq.astro';
 import '../../styles/apis.css';
 
 const crumbs = [{ name: 'APIs', path: '/apis/' }];
@@ -26,8 +28,14 @@ const listLd = {
   itemListElement: APIS.map((a, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    name: a.name,
-    url: `${SITE_URL}${a.path}`,
+    item: {
+      '@type': 'WebAPI',
+      name: `${a.name} API`,
+      description: a.description,
+      url: `${SITE_URL}${a.path}`,
+      provider: { '@id': `${SITE_URL}/#organization` },
+      offers: launchOffer(`${SITE_URL}${a.path}#pricing`),
+    },
   })),
 };
 ---
@@ -37,7 +45,9 @@ const listLd = {
   description="Four APIs built on UK public records: visa sponsor jobs, UK and Norway company search, Section 106 and CIL, and council spend. Free keys in the launch month."
   path="/apis/"
   breadcrumbs={crumbs}
-  jsonLd={[listLd]}
+  jsonLd={[listLd, faqLd(CATALOGUE_FAQS)]}
+  ogImage={CATALOGUE_OG.ogImage}
+  ogImageAlt={CATALOGUE_OG.ogImageAlt}
 >
   <PageHero label="Data & APIs" crumbs={crumbs}>
     <h1>APIs built on UK public records</h1>
@@ -128,6 +138,8 @@ const listLd = {
       </div>
     </div>
   </section>
+
+  <Faq items={CATALOGUE_FAQS} heading="Questions about the APIs" />
 
   <section class="section" aria-labelledby="more-h">
     <div class="wrap">

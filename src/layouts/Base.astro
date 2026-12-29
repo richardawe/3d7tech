@@ -20,13 +20,27 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   noindex?: boolean;
   ogType?: string;
+  /** Site path of a 1200x630 PNG, for example /og/apis.png. Defaults to the site-wide image. */
+  ogImage?: string;
+  /** Plain description of ogImage. Defaults to the site-wide alt text. */
+  ogImageAlt?: string;
 }
 
-const { title, description, path, breadcrumbs = [], jsonLd = [], noindex = false, ogType = 'website' } = Astro.props;
+const {
+  title,
+  description,
+  path,
+  breadcrumbs = [],
+  jsonLd = [],
+  noindex = false,
+  ogType = 'website',
+  ogImage: ogImagePath,
+  ogImageAlt = '3D7 Technologies: AI transformation your team actually uses.',
+} = Astro.props;
 
 const canonical = new URL(path, SITE_URL).href;
 // ?v=2: the PNG kept its file name, and the server caches images for a year.
-const ogImage = `${SITE_URL}/og/default.png?v=2`;
+const ogImage = ogImagePath ? new URL(ogImagePath, SITE_URL).href : `${SITE_URL}/og/default.png?v=2`;
 // Off unless PUBLIC_CHAT_ENABLED is exactly "true". The chat endpoint needs Ollama running on the server.
 const chatEnabled = import.meta.env.PUBLIC_CHAT_ENABLED === 'true';
 
@@ -112,13 +126,15 @@ const allLd = [organization, ...(breadcrumbLd ? [breadcrumbLd] : []), ...jsonLd]
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="3D7 Technologies: AI transformation your team actually uses." />
+    <meta property="og:image:alt" content={ogImageAlt} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content={COMPANY.xHandle} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    {/* Only pages with their own image (the /apis pages) get this tag, so other pages' head is unchanged. */}
+    {ogImagePath && <meta name="twitter:image:alt" content={ogImageAlt} />}
 
     {allLd.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
   </head>
