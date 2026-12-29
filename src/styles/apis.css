@@ -215,6 +215,9 @@
 .plan-email {
   max-width: 460px;
 }
+.plan-privacy {
+  margin: 0 0 24px;
+}
 .billing {
   display: inline-flex;
   padding: 4px;
